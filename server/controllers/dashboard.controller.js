@@ -1,15 +1,26 @@
+import Activity from "../models/Activity.js";
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
+import Workspace from "../models/Workspace.js";
 
 export const getDashboardSummary = async (req, res) => {
     try {
         const ownerId = req.user._id;
+        const requestedWorkspaceId = req.query.workspaceId;
 
-        const [projects, tasks] = await Promise.all([
+        const [projects, tasks, workspaces, activityDocs] = await Promise.all([
             Project.find({ owner: ownerId }).sort({ createdAt: -1 }),
             Task.find({ owner: ownerId })
                 .populate("project", "name")
                 .sort({ dueDate: 1, createdAt: -1 }),
+            Workspace.find({
+                $or: [{ owner: ownerId }, { "members.user": ownerId }],
+            })
+                .populate("members.user", "name email avatar")
+                .sort({ createdAt: 1 }),
+            Activity.find({ user: ownerId })
+                .sort({ createdAt: -1 })
+                .limit(5),
         ]);
 
         const activeProjects = projects.filter(
@@ -45,33 +56,71 @@ export const getDashboardSummary = async (req, res) => {
             dueDate: project.dueDate,
         }));
 
-        const recentProjects = projects.slice(0, 3).map((project) => ({
-            id: `project-${project._id}`,
-            type: "project",
-            text: `Project "${project.name}" (${project.status})`,
-            timestamp: project.updatedAt || project.createdAt,
-        }));
-
-        const recentTaskEvents = [...tasks]
-            .sort(
-                (a, b) =>
-                    new Date(b.updatedAt || b.createdAt) -
-                    new Date(a.updatedAt || a.createdAt)
-            )
-            .slice(0, 4)
-            .map((task) => ({
-                id: `task-${task._id}`,
-                type: task.status === "Done" ? "task_done" : "task",
-                text:
-                    task.status === "Done"
-                        ? `Completed "${task.title}"`
-                        : `Task "${task.title}" (${task.status})`,
-                timestamp: task.updatedAt || task.createdAt,
+        let recentActivity;
+        if (activityDocs.length > 0) {
+            recentActivity = activityDocs.map((item) => ({
+                id: item._id,
+                type:
+                    item.entityType === "task" && item.action === "completed"
+                        ? "task_done"
+                        : item.entityType,
+                text: item.message,
+                timestamp: item.createdAt,
+            }));
+        } else {
+            const recentProjects = projects.slice(0, 3).map((project) => ({
+                id: `project-${project._id}`,
+                type: "project",
+                text: `Project "${project.name}" (${project.status})`,
+                timestamp: project.updatedAt || project.createdAt,
             }));
 
-        const recentActivity = [...recentTaskEvents, ...recentProjects]
-            .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-            .slice(0, 5);
+            const recentTaskEvents = [...tasks]
+                .sort(
+                    (a, b) =>
+                        new Date(b.updatedAt || b.createdAt) -
+                        new Date(a.updatedAt || a.createdAt)
+                )
+                .slice(0, 4)
+                .map((task) => ({
+                    id: `task-${task._id}`,
+                    type: task.status === "Done" ? "task_done" : "task",
+                    text:
+                        task.status === "Done"
+                            ? `Completed "${task.title}"`
+                            : `Task "${task.title}" (${task.status})`,
+                    timestamp: task.updatedAt || task.createdAt,
+                }));
+
+            recentActivity = [...recentTaskEvents, ...recentProjects]
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                .slice(0, 5);
+        }
+
+        const activeWorkspace =
+            workspaces.find(
+                (w) =>
+                    requestedWorkspaceId &&
+                    w._id.toString() === requestedWorkspaceId
+            ) ||
+            workspaces[0] ||
+            null;
+
+        const teamOverview = activeWorkspace
+            ? {
+                  workspaceId: activeWorkspace._id,
+                  workspaceName: activeWorkspace.name,
+                  members: activeWorkspace.members
+                      .filter((m) => m.user)
+                      .map((m) => ({
+                          _id: m.user._id,
+                          name: m.user.name,
+                          email: m.user.email,
+                          avatar: m.user.avatar,
+                          role: m.role,
+                      })),
+              }
+            : null;
 
         res.status(200).json({
             success: true,
@@ -88,6 +137,7 @@ export const getDashboardSummary = async (req, res) => {
                 todayTasks,
                 projectsOverview,
                 recentActivity,
+                teamOverview,
             },
         });
     } catch (error) {

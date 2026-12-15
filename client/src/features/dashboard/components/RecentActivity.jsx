@@ -1,4 +1,10 @@
-import { CheckCircle2, FolderKanban, CheckSquare } from "lucide-react";
+import {
+  CheckCircle2,
+  FolderKanban,
+  CheckSquare,
+  Layers,
+  Users,
+} from "lucide-react";
 import DashboardPanel from "../../../components/common/DashboardPanel";
 import { formatDate } from "../../../lib/utils";
 
@@ -6,6 +12,8 @@ const activityIcons = {
   task_done: CheckCircle2,
   task: CheckSquare,
   project: FolderKanban,
+  workspace: Layers,
+  member: Users,
 };
 
 function RecentActivity({ activities = [], loading = false }) {

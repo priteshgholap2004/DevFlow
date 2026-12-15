@@ -1,12 +1,28 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MoreVertical } from "lucide-react";
 
 function ActionMenu({ items = [] }) {
     const [open, setOpen] = useState(false);
+    const menuRef = useRef(null);
+
+    useEffect(() => {
+        if (!open) return;
+
+        const handleClickOutside = (event) => {
+            if (menuRef.current && !menuRef.current.contains(event.target)) {
+                setOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () =>
+            document.removeEventListener("mousedown", handleClickOutside);
+    }, [open]);
 
     return (
-        <div className="relative">
+        <div ref={menuRef} className="relative">
             <button
+                type="button"
                 onClick={() => setOpen((prev) => !prev)}
                 className="
                     flex h-8 w-8 items-center justify-center
@@ -14,7 +30,7 @@ function ActionMenu({ items = [] }) {
                     transition-colors
                     hover:bg-hover
                 "
-                aria-label="Project actions"
+                aria-label="Actions"
             >
                 <MoreVertical size={18} />
             </button>
@@ -38,6 +54,7 @@ function ActionMenu({ items = [] }) {
                     {items.map((item) => (
                         <button
                             key={item.label}
+                            type="button"
                             onClick={() => {
                                 item.onClick();
                                 setOpen(false);

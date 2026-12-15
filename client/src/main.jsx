@@ -4,13 +4,16 @@ import App from "./App";
 import "./index.css";
 import { LayoutProvider } from "./context/LayoutContext";
 import { AuthProvider } from "./context/AuthContext";
+import { WorkspaceProvider } from "./context/WorkspaceContext";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <AuthProvider>
+      <WorkspaceProvider>
         <LayoutProvider>
-            <App />
+          <App />
         </LayoutProvider>
+      </WorkspaceProvider>
     </AuthProvider>
-</React.StrictMode>
+  </React.StrictMode>
 );

@@ -36,19 +36,18 @@
 
 ---
 
-## Phase 4: Workspaces, Team Collaboration, Activity & Analytics (Pending)
+## Phase 4: Workspaces, Team Collaboration, Activity & Analytics (Completed)
 - **Workspaces & Team**:
-  - `Workspace` and membership models with roles (`Owner`, `Admin`, `Member`).
-  - Wire `SidebarLogo` workspace switcher dropdown and `/dashboard/team` invite/member management.
-  - Replace hardcoded `Team Overview` placeholder in `Dashboard.jsx`.
+  - Created `Workspace` model with member roles (`Owner`, `Admin`, `Member`), `/api/workspaces` CRUD + member invite/role/remove APIs, and auto-bootstrapped default workspace.
+  - Added `WorkspaceContext` (`useWorkspace`), wired `SidebarLogo` workspace switcher dropdown, built `/dashboard/team` (`TeamPage`), and added `TeamOverview` panel to `Dashboard.jsx`.
 - **Activity & Notifications**:
-  - `Activity` event log model recording project/task/member mutations.
-  - Wire `/dashboard/activity`, `RecentActivity` panel, and Navbar notification bell popover.
+  - Created `Activity` event log model and `recordActivity` helper tracking project, task, workspace, and member actions.
+  - Added `/api/activities` and `PATCH /api/activities/read-all`, built `/dashboard/activity` (`ActivityPage`), wired `RecentActivity` panel, and wired Navbar notification bell popover with unread count.
 - **Analytics & Global Search**:
-  - Build `/dashboard/analytics` charts (task completion rate, project status breakdown, velocity).
-  - Implement `Ctrl + K` global search modal across projects and tasks.
+  - Added `GET /api/analytics` and built `/dashboard/analytics` (`AnalyticsPage`) with completion KPIs, 7-day velocity chart, status/priority breakdowns, and project leaderboard.
+  - Added `GET /api/search` and `Ctrl + K` `GlobalSearchModal` across projects and tasks.
 - **User Settings**:
-  - Add `PUT /api/auth/profile` & password update endpoints and interactive forms in `/dashboard/settings`.
+  - Added `PUT /api/auth/profile` & `PUT /api/auth/password` endpoints and interactive forms in `/dashboard/settings` (`Settings.jsx`).
 
 ---
 

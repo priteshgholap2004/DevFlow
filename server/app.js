@@ -4,6 +4,10 @@ import projectRoutes from "./routes/project.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import taskRoutes from "./routes/task.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
+import workspaceRoutes from "./routes/workspace.routes.js";
+import activityRoutes from "./routes/activity.routes.js";
+import analyticsRoutes from "./routes/analytics.routes.js";
+import searchRoutes from "./routes/search.routes.js";
 
 const app = express();
 
@@ -13,6 +17,10 @@ app.use("/api/projects", projectRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/workspaces", workspaceRoutes);
+app.use("/api/activities", activityRoutes);
+app.use("/api/analytics", analyticsRoutes);
+app.use("/api/search", searchRoutes);
 
 app.get("/", (req, res) => {
     res.json({

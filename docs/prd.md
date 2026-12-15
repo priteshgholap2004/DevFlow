@@ -26,7 +26,7 @@ Developers and small teams often juggle fragmented tools for tracking project mi
 | FR-AUTH-03 | Persistent session restore via `GET /api/auth/me` | P0 | Implemented |
 | FR-AUTH-04 | Protected & public route guards (`ProtectedRoute`, `PublicRoute`) | P0 | Implemented |
 | FR-AUTH-05 | Logout with token cleanup and redirect to `/login` | P0 | Implemented |
-| FR-AUTH-06 | User profile & settings management (name, avatar, password) | P1 | Pending (Phase 4) |
+| FR-AUTH-06 | User profile & settings management (name, email, avatar, password) | P1 | Implemented |
 
 ### 4.2 Dashboard Overview
 | ID | Requirement | Priority | Status |
@@ -34,9 +34,9 @@ Developers and small teams often juggle fragmented tools for tracking project mi
 | FR-DASH-01 | Personalized greeting header (`Good Morning, <User>`) | P0 | Implemented |
 | FR-DASH-02 | Workspace KPI summary cards (Active Projects, Tasks Pending, Completed Tasks, Completed Projects) | P1 | Implemented (Live `/api/dashboard/summary`) |
 | FR-DASH-03 | Upcoming Tasks panel with priority & project indicators | P1 | Implemented (Live `/api/dashboard/summary`) |
-| FR-DASH-04 | Recent Activity feed | P1 | Implemented (Derived from Projects/Tasks; dedicated Activity log in Phase 4) |
+| FR-DASH-04 | Recent Activity feed | P1 | Implemented (Live `Activity` model) |
 | FR-DASH-05 | Projects Overview progress list | P1 | Implemented (Live `/api/dashboard/summary`) |
-| FR-DASH-06 | Team Overview panel | P2 | Pending (Phase 4) |
+| FR-DASH-06 | Team Overview panel | P2 | Implemented (Live workspace members) |
 
 ### 4.3 Project Management (CRUD)
 | ID | Requirement | Priority | Status |
@@ -56,14 +56,14 @@ Developers and small teams often juggle fragmented tools for tracking project mi
 | FR-TASK-02 | Task status workflow (`Todo`, `In Progress`, `Review`, `Done`) and priority (`low`, `medium`, `high`) | P1 | Implemented |
 | FR-TASK-03 | Dedicated `/dashboard/tasks` view (List & Board) with filters | P1 | Implemented |
 
-### 4.5 Workspace, Team, Activity & Analytics (Planned — Phase 4)
+### 4.5 Workspace, Team, Activity & Analytics (Phase 4 — Implemented)
 | ID | Requirement | Priority | Status |
 |---|---|---|---|
-| FR-WORK-01 | Multi-workspace switching from sidebar workspace selector | P2 | Pending |
-| FR-TEAM-01 | Invite/manage team members and roles (`/dashboard/team`) | P2 | Pending (Placeholder route active) |
-| FR-ACT-01 | Audit/activity stream for project & task events (`/dashboard/activity`) | P2 | Pending (Placeholder route active) |
-| FR-ANA-01 | Charts & velocity metrics (`/dashboard/analytics`) | P2 | Pending (Placeholder route active) |
-| FR-NAV-01 | Global `Ctrl + K` command/search bar and live notification drawer | P2 | Pending |
+| FR-WORK-01 | Multi-workspace switching from sidebar workspace selector | P2 | Implemented |
+| FR-TEAM-01 | Invite/manage team members and roles (`/dashboard/team`) | P2 | Implemented |
+| FR-ACT-01 | Audit/activity stream for project, task, workspace & member events (`/dashboard/activity`) | P2 | Implemented |
+| FR-ANA-01 | Charts & velocity metrics (`/dashboard/analytics`) | P2 | Implemented |
+| FR-NAV-01 | Global `Ctrl + K` search modal and live notification bell popover | P2 | Implemented |
 
 ---
 

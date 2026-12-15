@@ -26,6 +26,12 @@ const taskSchema = new mongoose.Schema(
             required: true,
         },
 
+        workspace: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Workspace",
+            default: null,
+        },
+
         assignee: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",

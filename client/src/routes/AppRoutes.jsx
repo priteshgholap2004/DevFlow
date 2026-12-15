@@ -1,16 +1,17 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { BarChart3, Activity, Users } from "lucide-react";
 
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import Dashboard from "../pages/Dashboard";
+import AnalyticsPage from "../pages/AnalyticsPage";
+import ActivityPage from "../pages/ActivityPage";
 import Settings from "../pages/Settings";
 import DashboardLayout from "../layouts/DashboardLayout";
 import NotFound from "../pages/NotFound";
 import ProjectsPage from "../features/project/pages/ProjectsPage";
 import ProjectDetailPage from "../features/project/pages/ProjectDetailPage";
 import TasksPage from "../features/task/pages/TasksPage";
-import ModulePlaceholder from "../components/common/ModulePlaceholder";
+import TeamPage from "../features/workspace/pages/TeamPage";
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
@@ -33,39 +34,9 @@ function AppRoutes() {
                             element={<ProjectDetailPage />}
                         />
                         <Route path="tasks" element={<TasksPage />} />
-                        <Route
-                            path="analytics"
-                            element={
-                                <ModulePlaceholder
-                                    title="Analytics"
-                                    description="Monitor project completion rates and workspace velocity."
-                                    phase="Planned — Phase 4"
-                                    icon={BarChart3}
-                                />
-                            }
-                        />
-                        <Route
-                            path="activity"
-                            element={
-                                <ModulePlaceholder
-                                    title="Activity"
-                                    description="Review recent actions and updates across your workspace."
-                                    phase="Planned — Phase 4"
-                                    icon={Activity}
-                                />
-                            }
-                        />
-                        <Route
-                            path="team"
-                            element={
-                                <ModulePlaceholder
-                                    title="Team"
-                                    description="Manage workspace collaborators, invites, and roles."
-                                    phase="Planned — Phase 4"
-                                    icon={Users}
-                                />
-                            }
-                        />
+                        <Route path="analytics" element={<AnalyticsPage />} />
+                        <Route path="activity" element={<ActivityPage />} />
+                        <Route path="team" element={<TeamPage />} />
                         <Route path="settings" element={<Settings />} />
                     </Route>
                 </Route>

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
+import { recordActivity } from "../utils/recordActivity.js";
 
 const ALLOWED_PROJECT_FIELDS = [
     "name",
@@ -10,6 +11,7 @@ const ALLOWED_PROJECT_FIELDS = [
     "progress",
     "tasks",
     "members",
+    "workspace",
 ];
 
 function pickProjectFields(body = {}) {
@@ -36,6 +38,16 @@ export const createProject = async (req, res) => {
         const project = await Project.create({
             ...projectData,
             owner: req.user._id,
+        });
+
+        await recordActivity({
+            user: req.user._id,
+            workspace: project.workspace || null,
+            action: "created",
+            entityType: "project",
+            entityId: project._id,
+            entityName: project.name,
+            message: `Created project "${project.name}"`,
         });
 
         res.status(201).json({
@@ -87,11 +99,6 @@ export const getProjectById = async (req, res) => {
             });
         }
 
-        await Task.deleteMany({
-            project: id,
-            owner: req.user._id,
-        });
-
         res.status(200).json({
             success: true,
             data: project,
@@ -133,9 +140,14 @@ export const updateProject = async (req, res) => {
             });
         }
 
-        await Task.deleteMany({
-            project: id,
-            owner: req.user._id,
+        await recordActivity({
+            user: req.user._id,
+            workspace: project.workspace || null,
+            action: "updated",
+            entityType: "project",
+            entityId: project._id,
+            entityName: project.name,
+            message: `Updated project "${project.name}" (${project.status})`,
         });
 
         res.status(200).json({
@@ -174,6 +186,16 @@ export const deleteProject = async (req, res) => {
         await Task.deleteMany({
             project: id,
             owner: req.user._id,
+        });
+
+        await recordActivity({
+            user: req.user._id,
+            workspace: project.workspace || null,
+            action: "deleted",
+            entityType: "project",
+            entityId: project._id,
+            entityName: project.name,
+            message: `Deleted project "${project.name}"`,
         });
 
         res.status(200).json({

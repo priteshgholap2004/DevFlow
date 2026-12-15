@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
 import { syncProjectTaskStats } from "../utils/syncProjectStats.js";
+import { recordActivity } from "../utils/recordActivity.js";
 
 const ALLOWED_TASK_FIELDS = [
     "title",
@@ -57,9 +58,20 @@ export const createTask = async (req, res) => {
         const task = await Task.create({
             ...taskData,
             owner: req.user._id,
+            workspace: project.workspace || null,
         });
 
         await syncProjectTaskStats(project._id, req.user._id);
+
+        await recordActivity({
+            user: req.user._id,
+            workspace: project.workspace || null,
+            action: "created",
+            entityType: "task",
+            entityId: task._id,
+            entityName: task.title,
+            message: `Created task "${task.title}" in ${project.name}`,
+        });
 
         const populatedTask = await Task.findById(task._id).populate(
             "project",
@@ -219,6 +231,19 @@ export const updateTask = async (req, res) => {
             await syncProjectTaskStats(previousProjectId, req.user._id);
         }
 
+        await recordActivity({
+            user: req.user._id,
+            workspace: updatedTask.workspace || null,
+            action: updatedTask.status === "Done" ? "completed" : "updated",
+            entityType: "task",
+            entityId: updatedTask._id,
+            entityName: updatedTask.title,
+            message:
+                updatedTask.status === "Done"
+                    ? `Completed task "${updatedTask.title}"`
+                    : `Updated task "${updatedTask.title}" (${updatedTask.status})`,
+        });
+
         res.status(200).json({
             success: true,
             message: "Task updated successfully",
@@ -253,6 +278,16 @@ export const deleteTask = async (req, res) => {
         }
 
         await syncProjectTaskStats(task.project, req.user._id);
+
+        await recordActivity({
+            user: req.user._id,
+            workspace: task.workspace || null,
+            action: "deleted",
+            entityType: "task",
+            entityId: task._id,
+            entityName: task.title,
+            message: `Deleted task "${task.title}"`,
+        });
 
         res.status(200).json({
             success: true,

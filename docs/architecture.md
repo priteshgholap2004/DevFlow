@@ -131,6 +131,8 @@ devflow/
 | `POST` | `/api/auth/register` | Public | Register user & return JWT + profile |
 | `POST` | `/api/auth/login` | Public | Authenticate user & return JWT + profile |
 | `GET` | `/api/auth/me` | Bearer | Get current authenticated user profile |
+| `PUT` | `/api/auth/profile` | Bearer | Update user name, email, and avatar URL |
+| `PUT` | `/api/auth/password` | Bearer | Verify current password and set new password |
 | `GET` | `/api/projects` | Bearer | List all projects for `req.user._id` (newest first) |
 | `POST` | `/api/projects` | Bearer | Create a project owned by `req.user._id` |
 | `GET` | `/api/projects/:id` | Bearer | Fetch single project owned by `req.user._id` |
@@ -141,4 +143,14 @@ devflow/
 | `POST` | `/api/tasks` | Bearer | Create a task linked to an owned project & sync project stats |
 | `PUT` | `/api/tasks/:id` | Bearer | Update a task & sync affected project stats |
 | `DELETE` | `/api/tasks/:id` | Bearer | Delete a task & sync project stats |
-| `GET` | `/api/dashboard/summary` | Bearer | Fetch live workspace KPIs, upcoming tasks, project overview, and recent events |
+| `GET` | `/api/dashboard/summary` | Bearer | Fetch live workspace KPIs, upcoming tasks, project overview, activity, and team |
+| `GET` | `/api/workspaces` | Bearer | List user workspaces (auto-creates default workspace if none) |
+| `POST` | `/api/workspaces` | Bearer | Create a new workspace |
+| `PUT` | `/api/workspaces/:id` | Bearer | Update workspace name/description (Owner/Admin) |
+| `POST` | `/api/workspaces/:id/members` | Bearer | Add a registered DevFlow user to workspace by email |
+| `PUT` | `/api/workspaces/:id/members/:userId` | Bearer | Update a member's role (Owner only) |
+| `DELETE` | `/api/workspaces/:id/members/:userId` | Bearer | Remove a member or leave workspace |
+| `GET` | `/api/activities` | Bearer | List activity feed & unread count (filterable by `entityType`) |
+| `PATCH` | `/api/activities/read-all` | Bearer | Mark all workspace/user notifications as read |
+| `GET` | `/api/analytics` | Bearer | Compute completion rate, breakdowns, overdue count, and 7-day velocity |
+| `GET` | `/api/search` | Bearer | Global search across projects and tasks (`?q=`) |

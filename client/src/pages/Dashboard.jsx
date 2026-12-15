@@ -4,11 +4,15 @@ import StatsGrid from "../features/dashboard/components/StatsGrid";
 import TodayTasks from "../features/dashboard/components/TodayTasks";
 import RecentActivity from "../features/dashboard/components/RecentActivity";
 import ProjectsOverview from "../features/dashboard/components/ProjectsOverview";
+import TeamOverview from "../features/dashboard/components/TeamOverview";
 import { getDashboardSummary } from "../api/dashboardApi";
 import { useAuth } from "../hooks/useAuth";
+import { useWorkspace } from "../hooks/useWorkspace";
 
 function Dashboard() {
   const { user } = useAuth();
+  const { activeWorkspace } = useWorkspace();
+  const activeWorkspaceId = activeWorkspace?._id;
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -18,7 +22,7 @@ function Dashboard() {
 
     const loadSummary = async () => {
       try {
-        const response = await getDashboardSummary();
+        const response = await getDashboardSummary(activeWorkspaceId);
         if (!ignore) {
           setSummary(response.data.data);
           setError("");
@@ -41,7 +45,7 @@ function Dashboard() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [activeWorkspaceId]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
@@ -75,6 +79,13 @@ function Dashboard() {
         <div className="lg:col-span-2">
           <ProjectsOverview
             projects={summary?.projectsOverview || []}
+            loading={loading}
+          />
+        </div>
+
+        <div>
+          <TeamOverview
+            team={summary?.teamOverview}
             loading={loading}
           />
         </div>
