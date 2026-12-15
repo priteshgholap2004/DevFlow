@@ -4,8 +4,8 @@ import { useState } from "react";
 import SearchBar from "../ui/SearchBar";
 import Button from "../ui/Button";
 import Avatar from "../ui/Avatar";
-import { useLayout } from "../../context/LayoutContext";
-import { useAuth } from "../../context/AuthContext";
+import { useLayout } from "../../hooks/useLayout";
+import { useAuth } from "../../hooks/useAuth";
 import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -134,6 +134,7 @@ function Navbar() {
         </button>
 
         <Button
+          onClick={() => navigate("/dashboard/projects")}
           className="flex items-center gap-2"
         >
           <Plus size={18} />

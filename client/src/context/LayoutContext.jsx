@@ -1,11 +1,5 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-
-const LayoutContext = createContext();
+import { useEffect, useState } from "react";
+import { LayoutContext } from "./layout-context";
 
 export function LayoutProvider({ children }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
@@ -39,7 +33,6 @@ export function LayoutProvider({ children }) {
       value={{
         sidebarCollapsed,
         toggleSidebar,
-
         mobileSidebarOpen,
         openMobileSidebar,
         closeMobileSidebar,
@@ -49,8 +42,4 @@ export function LayoutProvider({ children }) {
       {children}
     </LayoutContext.Provider>
   );
-}
-
-export function useLayout() {
-  return useContext(LayoutContext);
 }

@@ -3,7 +3,7 @@ import { Outlet } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Sidebar from "../components/layout/Sidebar";
 
-import { useLayout } from "../context/LayoutContext";
+import { useLayout } from "../hooks/useLayout";
 
 function DashboardLayout() {
   const { mobileSidebarOpen, closeMobileSidebar } = useLayout();

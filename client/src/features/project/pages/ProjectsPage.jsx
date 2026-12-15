@@ -1,62 +1,76 @@
 import { useState, useEffect } from "react";
 import Button from "../../../components/ui/Button";
 import ProjectGrid from "../components/ProjectGrid";
-import { getProjects, createProject, updateProject, deleteProject } from "../../../api/projectApi";
+import {
+    getProjects,
+    createProject,
+    updateProject,
+    deleteProject,
+} from "../../../api/projectApi";
 import ProjectToolbar from "../components/ProjectToolbar";
 import CreateProjectModal from "../components/CreateProjectModal";
 import Modal from "../../../components/ui/Modal";
 
 function ProjectsPage() {
-
     const [search, setSearch] = useState("");
-
     const [status, setStatus] = useState("all");
-
     const [sort, setSort] = useState("newest");
 
     const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
-
     const [projects, setProjects] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
     const [selectedProject, setSelectedProject] = useState(null);
 
     const [projectToDelete, setProjectToDelete] = useState(null);
-
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-    const fetchProjects = async () => {
-        try {
-            const response = await getProjects();
-            setProjects(response.data.data);
-        } catch (error) {
-            console.error(error);
-        }
+    const refreshProjects = async () => {
+        const response = await getProjects();
+        setProjects(response.data.data);
+        setError("");
     };
+
     useEffect(() => {
-        fetchProjects();
+        let ignore = false;
+
+        const loadProjects = async () => {
+            try {
+                const response = await getProjects();
+                if (!ignore) {
+                    setProjects(response.data.data);
+                    setError("");
+                }
+            } catch (err) {
+                if (!ignore) {
+                    setError(
+                        err.response?.data?.message ||
+                            "Failed to fetch projects."
+                    );
+                }
+            } finally {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadProjects();
+
+        return () => {
+            ignore = true;
+        };
     }, []);
 
     const handleCreateProject = async (projectData) => {
-        try {
-            await createProject(projectData);
-
-            await fetchProjects();
-        } catch (error) {
-            console.error(error);
-        }
+        await createProject(projectData);
+        await refreshProjects();
     };
 
-    const handleUpdateProject = async (updatedProject) => {
-        try {
-            await updateProject(
-                updatedProject._id,
-                updatedProject
-            );
-
-            await fetchProjects();
-        } catch (error) {
-            console.error(error);
-        }
+    const handleUpdateProject = async (projectId, projectData) => {
+        await updateProject(projectId, projectData);
+        await refreshProjects();
     };
 
     const handleDeleteClick = (project) => {
@@ -65,15 +79,18 @@ function ProjectsPage() {
     };
 
     const handleDeleteProject = async () => {
-        try{
+        if (!projectToDelete) return;
+
+        try {
             await deleteProject(projectToDelete._id);
-
-            await fetchProjects();
-
+            await refreshProjects();
             setProjectToDelete(null);
             setIsDeleteModalOpen(false);
-        }catch(error){
-            console.error(error);
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                    "Failed to delete project."
+            );
         }
     };
 
@@ -103,7 +120,7 @@ function ProjectsPage() {
                 return new Date(a.dueDate) - new Date(b.dueDate);
 
             default:
-                return b.id - a.id;
+                return new Date(b.createdAt) - new Date(a.createdAt);
         }
     });
 
@@ -125,10 +142,17 @@ function ProjectsPage() {
                     onClick={() => {
                         setSelectedProject(null);
                         setIsProjectModalOpen(true);
-                    }}>
+                    }}
+                >
                     New Project
                 </Button>
             </div>
+
+            {error && (
+                <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+                    {error}
+                </div>
+            )}
 
             <ProjectToolbar
                 search={search}
@@ -140,7 +164,11 @@ function ProjectsPage() {
             />
 
             {/* Project Grid */}
-            {sortedProjects.length > 0 ? (
+            {loading ? (
+                <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center text-muted shadow-card">
+                    Loading projects...
+                </div>
+            ) : sortedProjects.length > 0 ? (
                 <ProjectGrid
                     projects={sortedProjects}
                     onEdit={handleEditClick}
@@ -170,6 +198,7 @@ function ProjectsPage() {
                     </Button>
                 </div>
             )}
+
             <CreateProjectModal
                 open={isProjectModalOpen}
                 onClose={() => {
@@ -180,6 +209,7 @@ function ProjectsPage() {
                 onUpdateProject={handleUpdateProject}
                 selectedProject={selectedProject}
             />
+
             <Modal
                 open={isDeleteModalOpen}
                 onClose={() => {
@@ -188,7 +218,6 @@ function ProjectsPage() {
                 }}
             >
                 <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
-
                     <h2 className="text-xl font-semibold text-text">
                         Delete Project
                     </h2>
@@ -206,7 +235,6 @@ function ProjectsPage() {
                     </p>
 
                     <div className="mt-8 flex justify-end gap-3">
-
                         <Button
                             variant="secondary"
                             onClick={() => {
@@ -218,13 +246,12 @@ function ProjectsPage() {
                         </Button>
 
                         <Button
+                            variant="danger"
                             onClick={handleDeleteProject}
                         >
                             Delete Project
                         </Button>
-
                     </div>
-
                 </div>
             </Modal>
         </div>

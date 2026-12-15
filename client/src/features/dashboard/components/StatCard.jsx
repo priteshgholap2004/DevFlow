@@ -12,7 +12,7 @@ function StatCard({
         "rounded-2xl",
         "border border-border",
         "bg-card",
-        "mt-2 text-3xl",
+        "p-6",
         "shadow-card",
         "transition-all duration-200",
         "hover:-translate-y-1 hover:border-primary/30"

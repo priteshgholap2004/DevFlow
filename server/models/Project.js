@@ -14,6 +14,12 @@ const projectSchema = new mongoose.Schema(
             trim: true,
         },
 
+        owner: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+        },
+
         status: {
             type: String,
             enum: ["Active", "Review", "Completed"],
@@ -28,16 +34,20 @@ const projectSchema = new mongoose.Schema(
         progress: {
             type: Number,
             default: 0,
+            min: 0,
+            max: 100,
         },
 
         tasks: {
             type: Number,
             default: 0,
+            min: 0,
         },
 
         members: {
             type: Number,
             default: 0,
+            min: 0,
         },
     },
     {

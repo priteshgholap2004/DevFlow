@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { useLayout } from "../../context/LayoutContext";
+import { useLayout } from "../../hooks/useLayout";
 import { cn } from "../../lib/utils";
 
 function SidebarLogo() {

@@ -2,12 +2,27 @@ import {
   FolderKanban,
   CheckSquare,
   CircleCheck,
-  Users,
+  Award,
 } from "lucide-react";
 
 import StatCard from "../components/StatCard";
 
-function StatsGrid() {
+function StatsGrid({ stats, loading }) {
+  const activeProjects = loading ? "—" : stats?.activeProjects ?? 0;
+  const totalProjects = loading ? "..." : `${stats?.totalProjects ?? 0} total projects`;
+
+  const tasksDue = loading ? "—" : stats?.tasksDue ?? 0;
+  const highPriorityTrend = loading
+    ? "..."
+    : `${stats?.highPriorityPending ?? 0} high priority`;
+
+  const completedTasks = loading ? "—" : stats?.completedTasks ?? 0;
+  const totalTasksTrend = loading
+    ? "..."
+    : `${stats?.totalTasks ?? 0} total tasks`;
+
+  const completedProjects = loading ? "—" : stats?.completedProjects ?? 0;
+
   return (
     <section
       className="
@@ -19,30 +34,30 @@ function StatsGrid() {
     >
       <StatCard
         title="Active Projects"
-        value="8"
-        trend="+2 this week"
+        value={activeProjects}
+        trend={totalProjects}
         icon={FolderKanban}
       />
 
       <StatCard
-        title="Tasks Due"
-        value="12"
-        trend="5 high priority"
+        title="Tasks Pending"
+        value={tasksDue}
+        trend={highPriorityTrend}
         icon={CheckSquare}
       />
 
       <StatCard
-        title="Completed"
-        value="41"
-        trend="+18% this week"
+        title="Completed Tasks"
+        value={completedTasks}
+        trend={totalTasksTrend}
         icon={CircleCheck}
       />
 
       <StatCard
-        title="Team Members"
-        value="6"
-        trend="2 online now"
-        icon={Users}
+        title="Completed Projects"
+        value={completedProjects}
+        trend="Workspace milestones"
+        icon={Award}
       />
     </section>
   );

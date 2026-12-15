@@ -1,20 +1,9 @@
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useState,
-} from "react";
-
-import { useNavigate } from "react-router-dom";
-
+import { useEffect, useState } from "react";
 import { getCurrentUser } from "../api/authApi";
-
-const AuthContext = createContext();
+import { AuthContext } from "./auth-context";
 
 export function AuthProvider({ children }) {
-
     const [user, setUser] = useState(null);
-
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -28,9 +17,8 @@ export function AuthProvider({ children }) {
 
             try {
                 const response = await getCurrentUser();
-
                 setUser(response.data.data);
-            } catch (error) {
+            } catch {
                 localStorage.removeItem("token");
                 setUser(null);
             } finally {
@@ -64,8 +52,4 @@ export function AuthProvider({ children }) {
             {children}
         </AuthContext.Provider>
     );
-}
-
-export function useAuth() {
-    return useContext(AuthContext);
 }

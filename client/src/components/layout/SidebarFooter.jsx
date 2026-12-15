@@ -1,10 +1,10 @@
 import { NavLink } from "react-router-dom";
 import { footerLinks } from "../../constants/navigation";
-import { useLayout } from "../../context/LayoutContext";
+import { useLayout } from "../../hooks/useLayout";
 import { cn } from "../../lib/utils";
 
 function SidebarFooter() {
-  const { sidebarCollapsed } = useLayout();
+  const { sidebarCollapsed, closeMobileSidebar } = useLayout();
 
   return (
     <div
@@ -27,6 +27,7 @@ function SidebarFooter() {
             <li key={item.title}>
               <NavLink
                 to={item.href}
+                onClick={closeMobileSidebar}
                 className={({ isActive }) =>
                   cn(
                     "flex h-11 rounded-xl border-l-[3px] text-sm font-medium transition-all duration-200",

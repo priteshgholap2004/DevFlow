@@ -1,13 +1,13 @@
 import mongoose from "mongoose";
 const userSchema = new mongoose.Schema(
     {
-        name:{
+        name: {
             type: String,
             required: true,
             trim: true,
         },
 
-        email:{
+        email: {
             type: String,
             required: true,
             unique: true,
@@ -15,13 +15,13 @@ const userSchema = new mongoose.Schema(
             trim: true,
         },
 
-        password:{
+        password: {
             type: String,
             required: true,
             minlength: 6,
         },
 
-        avatar:{
+        avatar: {
             type: String,
             default: "",
         },
@@ -31,6 +31,6 @@ const userSchema = new mongoose.Schema(
     }
 );
 
-const User = mongoose.model("User",userSchema);
+const User = mongoose.model("User", userSchema);
 
 export default User;

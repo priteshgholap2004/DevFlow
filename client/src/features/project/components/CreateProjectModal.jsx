@@ -1,42 +1,42 @@
+import { useState } from "react";
 import Modal from "../../../components/ui/Modal";
-import { useState, useEffect } from "react";
 
-function CreateProjectModal({
+const INITIAL_FORM_DATA = {
+    name: "",
+    description: "",
+    status: "Active",
+    dueDate: "",
+};
+
+function getInitialFormData(selectedProject) {
+    if (!selectedProject) {
+        return INITIAL_FORM_DATA;
+    }
+
+    return {
+        name: selectedProject.name || "",
+        description: selectedProject.description || "",
+        status: selectedProject.status || "Active",
+        dueDate: selectedProject.dueDate
+            ? selectedProject.dueDate.split("T")[0]
+            : "",
+    };
+}
+
+function ProjectModalForm({
     open,
     onClose,
     onCreateProject,
     onUpdateProject,
     selectedProject,
 }) {
-
-    const initialFormData = {
-        name: "",
-        description: "",
-        status: "Active",
-        dueDate: "",
-    };
-
-    const [formData, setFormData] = useState(initialFormData);
-
+    const [formData, setFormData] = useState(() =>
+        getInitialFormData(selectedProject)
+    );
     const [errors, setErrors] = useState({});
+    const [submitting, setSubmitting] = useState(false);
 
-    useEffect(() => {
-        if (selectedProject) {
-            setFormData({
-                name: selectedProject.name,
-                description: selectedProject.description,
-                status: selectedProject.status,
-                dueDate: selectedProject.dueDate
-                    ? selectedProject.dueDate.split("T")[0]
-                    : "",
-            });
-
-            setErrors({});
-        } else {
-            setFormData(initialFormData);
-            setErrors({});
-        }
-    }, [selectedProject]);
+    const isEditMode = selectedProject !== null;
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -54,31 +54,10 @@ function CreateProjectModal({
         }
     };
 
-    const isEditMode = selectedProject !== null;
-
     const isFormValid =
         formData.name.trim() &&
         formData.description.trim() &&
         formData.dueDate;
-
-    const handleSubmit = () => {
-        if (!validateForm()) return;
-
-        if (isEditMode) {
-            onUpdateProject({
-                ...selectedProject,
-                ...formData,
-            });
-        } else {
-            onCreateProject(formData);
-        }
-
-        setFormData(initialFormData);
-
-        setErrors({});
-
-        onClose();
-    };
 
     const validateForm = () => {
         const newErrors = {};
@@ -100,14 +79,32 @@ function CreateProjectModal({
         return Object.keys(newErrors).length === 0;
     };
 
+    const handleSubmit = async () => {
+        if (!validateForm() || submitting) return;
+
+        try {
+            setSubmitting(true);
+            if (isEditMode) {
+                await onUpdateProject(selectedProject._id, formData);
+            } else {
+                await onCreateProject(formData);
+            }
+            onClose();
+        } catch (err) {
+            setErrors((prev) => ({
+                ...prev,
+                submit:
+                    err.response?.data?.message ||
+                    "Failed to save project.",
+            }));
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
     return (
-        <Modal
-            open={open}
-            onClose={onClose}
-        >
-            <div
-                className="w-full max-w-xl rounded-2xl border border-border bg-card shadow-2xl"
-            >
+        <Modal open={open} onClose={onClose}>
+            <div className="w-full max-w-xl rounded-2xl border border-border bg-card shadow-2xl">
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-border p-6">
                     <div>
@@ -123,8 +120,10 @@ function CreateProjectModal({
                     </div>
 
                     <button
+                        type="button"
                         onClick={onClose}
                         className="rounded-lg p-2 transition hover:bg-background"
+                        aria-label="Close modal"
                     >
                         ✕
                     </button>
@@ -132,6 +131,11 @@ function CreateProjectModal({
 
                 {/* Body */}
                 <div className="space-y-5 p-6">
+                    {errors.submit && (
+                        <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+                            {errors.submit}
+                        </div>
+                    )}
 
                     <div>
                         <label className="mb-2 block text-sm font-medium text-text">
@@ -152,7 +156,6 @@ function CreateProjectModal({
                                 {errors.name}
                             </p>
                         )}
-
                     </div>
 
                     <div>
@@ -174,11 +177,9 @@ function CreateProjectModal({
                                 {errors.description}
                             </p>
                         )}
-
                     </div>
 
                     <div className="grid gap-5 md:grid-cols-2">
-
                         <div>
                             <label className="mb-2 block text-sm font-medium text-text">
                                 Status
@@ -214,38 +215,50 @@ function CreateProjectModal({
                                     {errors.dueDate}
                                 </p>
                             )}
-
                         </div>
-
                     </div>
                 </div>
 
                 {/* Footer */}
                 <div className="flex justify-end gap-3 border-t border-border p-6">
-
                     <button
+                        type="button"
                         onClick={onClose}
-                        className="rounded-xl border border-border px-5 py-2.5 transition hover:bg-background text-text"
+                        className="rounded-xl border border-border px-5 py-2.5 text-text transition hover:bg-background"
                     >
                         Cancel
                     </button>
 
                     <button
+                        type="button"
                         onClick={handleSubmit}
-                        disabled={!isFormValid}
-                        className={`rounded-xl px-5 py-2.5 text-white transition
-                            ${isFormValid
+                        disabled={!isFormValid || submitting}
+                        className={`rounded-xl px-5 py-2.5 text-white transition ${
+                            isFormValid && !submitting
                                 ? "bg-primary hover:opacity-90"
                                 : "cursor-not-allowed bg-primary/50"
-                            }`}
+                        }`}
                     >
-                        {isEditMode ? "Save Changes" : "Create Project"}
+                        {submitting
+                            ? "Saving..."
+                            : isEditMode
+                              ? "Save Changes"
+                              : "Create Project"}
                     </button>
-
                 </div>
             </div>
+        </Modal>
+    );
+}
 
-        </Modal >
+function CreateProjectModal(props) {
+    if (!props.open) return null;
+
+    return (
+        <ProjectModalForm
+            key={props.selectedProject?._id || "new"}
+            {...props}
+        />
     );
 }
 

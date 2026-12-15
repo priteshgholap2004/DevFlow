@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 
 import { cn } from "../../lib/utils";
-import { useLayout } from "../../context/LayoutContext";
+import { useLayout } from "../../hooks/useLayout";
 
 import SidebarLogo from "./SidebarLogo";
 import SidebarNav from "./SidebarNav";

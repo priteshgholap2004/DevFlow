@@ -5,6 +5,7 @@ function Button({
   variant = "primary",
   onClick,
   type = "button",
+  disabled = false,
   className = "",
 }) {
   const baseStyle =
@@ -25,6 +26,7 @@ function Button({
     <button
       type={type}
       onClick={onClick}
+      disabled={disabled}
       className={cn(baseStyle, variants[variant], className)}
     >
       {children}

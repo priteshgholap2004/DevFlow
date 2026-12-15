@@ -16,7 +16,6 @@ function ProjectToolbar({
                     placeholder="Search projects..."
                     value={search}
                     onChange={(e) => onSearchChange(e.target.value)}
-                    placeholder="Search projects..."
                     className="max-w-none"
                 />
             </div>

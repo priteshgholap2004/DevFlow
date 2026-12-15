@@ -1,10 +1,10 @@
 import { NavLink } from "react-router-dom";
 import { sidebarLinks } from "../../constants/navigation";
-import { useLayout } from "../../context/LayoutContext";
+import { useLayout } from "../../hooks/useLayout";
 import { cn } from "../../lib/utils";
 
 function SidebarNav() {
-  const { sidebarCollapsed } = useLayout();
+  const { sidebarCollapsed, closeMobileSidebar } = useLayout();
 
   return (
     <nav className="flex-1 px-3 py-5">
@@ -23,6 +23,7 @@ function SidebarNav() {
               <NavLink
                 to={item.href}
                 end={item.href === "/dashboard"}
+                onClick={closeMobileSidebar}
                 className={({ isActive }) =>
                   cn(
                     "flex h-11 rounded-xl border-l-[3px] text-sm font-medium transition-all duration-200",

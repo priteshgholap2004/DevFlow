@@ -1,4 +1,5 @@
 import { Pencil, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import ActionMenu from "../../../components/ui/ActionMenu";
 import { cn, formatDate } from "../../../lib/utils";
 
@@ -18,9 +19,10 @@ function ProjectCard({
   onEdit,
   onDelete,
 }) {
+  const navigate = useNavigate();
 
   const {
-    id,
+    _id,
     name,
     description,
     progress,
@@ -30,7 +32,10 @@ function ProjectCard({
     members,
   } = project;
   return (
-    <article className="rounded-2xl border border-border bg-card p-6 shadow-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
+    <article
+      onClick={() => navigate(`/dashboard/projects/${_id}`)}
+      className="cursor-pointer rounded-2xl border border-border bg-card p-6 shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
+    >
 
       {/* Header */}
 
@@ -48,7 +53,10 @@ function ProjectCard({
 
         </div>
 
-        <div className="flex items-start gap-2">
+        <div
+          className="flex items-start gap-2"
+          onClick={(e) => e.stopPropagation()}
+        >
           <span
             className={cn(
               "rounded-full px-3 py-1 text-xs font-medium",

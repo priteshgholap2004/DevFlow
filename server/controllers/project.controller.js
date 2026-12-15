@@ -1,90 +1,186 @@
+import mongoose from "mongoose";
 import Project from "../models/Project.js";
+import Task from "../models/Task.js";
 
-export const createProject = async (req,res) => {
-    try{
-        const project = await Project.create(req.body);
+const ALLOWED_PROJECT_FIELDS = [
+    "name",
+    "description",
+    "status",
+    "dueDate",
+    "progress",
+    "tasks",
+    "members",
+];
+
+function pickProjectFields(body = {}) {
+    const updates = {};
+    for (const field of ALLOWED_PROJECT_FIELDS) {
+        if (body[field] !== undefined) {
+            updates[field] = body[field];
+        }
+    }
+    return updates;
+}
+
+function handleControllerError(res, error) {
+    const statusCode = error.name === "ValidationError" ? 400 : 500;
+    return res.status(statusCode).json({
+        success: false,
+        message: error.message,
+    });
+}
+
+export const createProject = async (req, res) => {
+    try {
+        const projectData = pickProjectFields(req.body);
+        const project = await Project.create({
+            ...projectData,
+            owner: req.user._id,
+        });
 
         res.status(201).json({
             success: true,
             message: "Project created successfully",
             data: project,
         });
-    }catch(error){
-        res.status(500).json({
-            success : false,
-            message: error.message,
-        });
+    } catch (error) {
+        handleControllerError(res, error);
     }
 };
 
-export const getProjects = async (req,res) => {
-    try{
-        const projects = await Project.find();
+export const getProjects = async (req, res) => {
+    try {
+        const projects = await Project.find({
+            owner: req.user._id,
+        }).sort({ createdAt: -1 });
 
         res.status(200).json({
             success: true,
             count: projects.length,
             data: projects,
         });
-    }catch(error){
-        res.status(500).json({
-            success:false,
-            message: error.message,
-        });
+    } catch (error) {
+        handleControllerError(res, error);
     }
 };
 
-export const updateProject = async (req,res) => {
-    try{
-        const {id} = req.params;
+export const getProjectById = async (req, res) => {
+    try {
+        const { id } = req.params;
 
-        const project = await Project.findByIdAndUpdate(
-            id,
-            req.body,
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid project ID",
+            });
+        }
+
+        const project = await Project.findOne({
+            _id: id,
+            owner: req.user._id,
+        });
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found",
+            });
+        }
+
+        await Task.deleteMany({
+            project: id,
+            owner: req.user._id,
+        });
+
+        res.status(200).json({
+            success: true,
+            data: project,
+        });
+    } catch (error) {
+        handleControllerError(res, error);
+    }
+};
+
+export const updateProject = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid project ID",
+            });
+        }
+
+        const updates = pickProjectFields(req.body);
+
+        const project = await Project.findOneAndUpdate(
             {
-                new: true,
+                _id: id,
+                owner: req.user._id,
+            },
+            updates,
+            {
+                returnDocument: "after",
                 runValidators: true,
             }
         );
-        if(!project){
+
+        if (!project) {
             return res.status(404).json({
                 success: false,
                 message: "Project not found",
             });
         }
+
+        await Task.deleteMany({
+            project: id,
+            owner: req.user._id,
+        });
+
         res.status(200).json({
             success: true,
-            message: "Project Updated successfully",
+            message: "Project updated successfully",
             data: project,
         });
-    }catch(error){
-        res.status(500).json({
-            success: false,
-            message: error.message,
-        });
+    } catch (error) {
+        handleControllerError(res, error);
     }
 };
 
-export const deleteProject = async (req,res) => {
-    try{
-        const {id} = req.params;
+export const deleteProject = async (req, res) => {
+    try {
+        const { id } = req.params;
 
-        const project = await Project.findByIdAndDelete(id);
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid project ID",
+            });
+        }
 
-        if(!project){
+        const project = await Project.findOneAndDelete({
+            _id: id,
+            owner: req.user._id,
+        });
+
+        if (!project) {
             return res.status(404).json({
                 success: false,
                 message: "Project not found",
             });
         }
+
+        await Task.deleteMany({
+            project: id,
+            owner: req.user._id,
+        });
+
         res.status(200).json({
             success: true,
             message: "Project deleted successfully",
         });
-    }catch(error){
-        res.status(500).json({
-            success: false,
-            message: error.message,
-        });
+    } catch (error) {
+        handleControllerError(res, error);
     }
 };

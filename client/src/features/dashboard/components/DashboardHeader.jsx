@@ -5,7 +5,7 @@ function DashboardHeader({name}) {
         Good Morning,
       </p>
 
-      <h1 className="mt-1 text-3xl lg:texl-4xl font-bold">
+      <h1 className="mt-1 text-3xl lg:text-4xl font-bold">
         {name} 👋
       </h1>
 
