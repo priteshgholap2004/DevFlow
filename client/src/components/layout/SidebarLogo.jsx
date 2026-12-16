@@ -29,25 +29,24 @@ function SidebarLogo() {
             ref={menuRef}
             className={cn(
                 "relative border-b border-border transition-all duration-300",
-                sidebarCollapsed ? "p-4" : "p-5"
+                sidebarCollapsed ? "p-3.5" : "p-4"
             )}
         >
             <div
                 className={cn(
                     "flex items-center",
                     sidebarCollapsed
-                        ? "mx-2 justify-center rounded-xl"
-                        : "gap-3 px-4"
+                        ? "justify-center rounded-xl"
+                        : "gap-3 px-2"
                 )}
             >
-                {/* Logo */}
                 <button
                     type="button"
                     onClick={() => {
                         navigate("/dashboard");
                         closeMobileSidebar();
                     }}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-bold text-white shadow-lg shadow-primary/20"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-blue-600 text-base font-bold text-white shadow-glow transition active:scale-95"
                     aria-label="Go to Dashboard"
                 >
                     ◈
@@ -55,26 +54,26 @@ function SidebarLogo() {
 
                 {!sidebarCollapsed && (
                     <div className="min-w-0 flex-1">
-                        <h2 className="truncate text-base font-semibold text-text">
+                        <h2 className="truncate text-[15px] font-semibold tracking-tight text-text">
                             DevFlow
                         </h2>
 
                         <button
                             type="button"
                             onClick={() => setOpen((prev) => !prev)}
-                            className="mt-0.5 flex max-w-full items-center gap-1 text-sm text-muted transition-colors hover:text-white"
+                            className="mt-0.5 flex max-w-full items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-text"
                         >
                             <span className="truncate">
                                 {activeWorkspace?.name || "Team Workspace"}
                             </span>
-                            <ChevronDown size={15} className="shrink-0" />
+                            <ChevronDown size={14} className="shrink-0" />
                         </button>
                     </div>
                 )}
             </div>
 
             {open && !sidebarCollapsed && (
-                <div className="absolute left-4 right-4 top-full z-40 mt-2 overflow-hidden rounded-xl border border-border bg-card p-2 shadow-2xl">
+                <div className="absolute left-3 right-3 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-border bg-card/95 p-2 shadow-2xl backdrop-blur-2xl">
                     <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
                         Workspaces
                     </p>
@@ -90,10 +89,10 @@ function SidebarLogo() {
                                         setOpen(false);
                                     }}
                                     className={cn(
-                                        "flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm transition",
+                                        "flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-sm transition",
                                         isCurrent
-                                            ? "bg-hover text-text"
-                                            : "text-muted hover:bg-hover hover:text-text"
+                                            ? "bg-primary/10 font-medium text-primary"
+                                            : "text-text hover:bg-hover"
                                     )}
                                 >
                                     <span className="truncate">{ws.name}</span>
@@ -117,7 +116,7 @@ function SidebarLogo() {
                             closeMobileSidebar();
                             navigate("/dashboard/team");
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-primary transition hover:bg-hover"
+                        className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-primary transition hover:bg-primary/10"
                     >
                         <Users size={14} />
                         <span>Manage Workspaces & Team</span>

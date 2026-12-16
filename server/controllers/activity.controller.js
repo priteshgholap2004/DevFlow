@@ -21,23 +21,31 @@ async function buildActivityFilter(userId, entityType) {
 
 export const getActivities = async (req, res) => {
     try {
-        const { entityType = "all", limit = "30" } = req.query;
+        const { entityType = "all", limit = "30", page = "1" } = req.query;
         const parsedLimit = Math.min(Math.max(parseInt(limit, 10) || 30, 1), 100);
+        const parsedPage = Math.max(parseInt(page, 10) || 1, 1);
 
-        const filter = await buildActivityFilter(req.user._id, entityType);
+        const [filter, allFilter] = await Promise.all([
+            buildActivityFilter(req.user._id, entityType),
+            buildActivityFilter(req.user._id, "all"),
+        ]);
 
-        const [activities, unreadCount] = await Promise.all([
+        const [allMatching, unreadCount] = await Promise.all([
             Activity.find(filter)
                 .populate("user", "name avatar")
-                .sort({ createdAt: -1 })
-                .limit(parsedLimit),
+                .sort({ createdAt: -1 }),
             Activity.countDocuments({
-                ...(await buildActivityFilter(req.user._id, "all")),
+                ...allFilter,
                 readBy: { $ne: req.user._id },
             }),
         ]);
 
-        const formatted = activities.map((item) => ({
+        const total = allMatching.length;
+        const start = (parsedPage - 1) * parsedLimit;
+        const sliced = allMatching.slice(start, start + parsedLimit);
+        const totalPages = Math.max(1, Math.ceil(total / parsedLimit));
+
+        const formatted = sliced.map((item) => ({
             _id: item._id,
             action: item.action,
             entityType: item.entityType,
@@ -55,6 +63,13 @@ export const getActivities = async (req, res) => {
             success: true,
             unreadCount,
             count: formatted.length,
+            pagination: {
+                page: parsedPage,
+                limit: parsedLimit,
+                total,
+                totalPages,
+                hasMore: parsedPage < totalPages,
+            },
             data: formatted,
         });
     } catch (error) {

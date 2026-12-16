@@ -9,24 +9,24 @@ function SearchBar({
   return (
     <div
       className={`
-        hidden
-        sm:flex
+        flex
         items-center
-        flex-1
-        max-w-xs
-        md:max-w-md
-        lg:max-w-lg
-        xl:max-w-xl
+        w-full
         h-11
-        rounded-2xl
+        rounded-full
         border
         border-border
-        bg-background
+        bg-elevated/80
         px-4
+        transition-all
+        focus-within:border-primary/50
+        focus-within:bg-surface
+        focus-within:ring-2
+        focus-within:ring-primary/15
         ${className}
       `}
     >
-      <Search size={18} className="text-muted" />
+      <Search size={17} className="shrink-0 text-muted" />
 
       <input
         type="text"
@@ -39,12 +39,8 @@ function SearchBar({
               defaultValue: value,
             })}
         placeholder={placeholder}
-        className="flex-1 bg-transparent px-3 text-sm text-text placeholder:text-muted outline-none"
+        className="min-w-0 flex-1 bg-transparent px-3 text-sm text-text placeholder:text-muted outline-none"
       />
-
-      <span className="rounded-md border border-border px-2 py-1 text-xs text-muted">
-        Ctrl + K
-      </span>
     </div>
   );
 }

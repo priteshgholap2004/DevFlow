@@ -3,9 +3,9 @@ import DashboardPanel from "../../../components/common/DashboardPanel";
 import Avatar from "../../../components/ui/Avatar";
 
 const roleColors = {
-  Owner: "bg-primary/15 text-primary",
-  Admin: "bg-yellow-500/15 text-yellow-400",
-  Member: "bg-slate-500/15 text-slate-300",
+  Owner: "bg-primary/12 text-primary",
+  Admin: "bg-warning/15 text-warning",
+  Member: "bg-hover text-muted",
 };
 
 function TeamOverview({ team, loading = false }) {
@@ -29,7 +29,7 @@ function TeamOverview({ team, loading = false }) {
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {members.slice(0, 5).map((member) => (
             <div
               key={member._id}

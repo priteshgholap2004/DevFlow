@@ -2,23 +2,42 @@ import Activity from "../models/Activity.js";
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
 import Workspace from "../models/Workspace.js";
+import { buildProjectScopeFilter } from "../utils/workspaceAccess.js";
 
 export const getDashboardSummary = async (req, res) => {
     try {
         const ownerId = req.user._id;
         const requestedWorkspaceId = req.query.workspaceId;
 
-        const [projects, tasks, workspaces, activityDocs] = await Promise.all([
-            Project.find({ owner: ownerId }).sort({ createdAt: -1 }),
-            Task.find({ owner: ownerId })
+        const projectFilter = await buildProjectScopeFilter(
+            ownerId,
+            requestedWorkspaceId
+        );
+        const projects = await Project.find(projectFilter).sort({
+            createdAt: -1,
+        });
+        const projectIds = projects.map((p) => p._id);
+
+        const [tasks, workspaces, activityDocs] = await Promise.all([
+            Task.find({ project: { $in: projectIds } })
                 .populate("project", "name")
+                .populate("assignee", "name avatar")
                 .sort({ dueDate: 1, createdAt: -1 }),
             Workspace.find({
                 $or: [{ owner: ownerId }, { "members.user": ownerId }],
             })
                 .populate("members.user", "name email avatar")
                 .sort({ createdAt: 1 }),
-            Activity.find({ user: ownerId })
+            Activity.find(
+                requestedWorkspaceId
+                    ? {
+                          $or: [
+                              { workspace: requestedWorkspaceId },
+                              { user: ownerId, workspace: null },
+                          ],
+                      }
+                    : { user: ownerId }
+            )
                 .sort({ createdAt: -1 })
                 .limit(5),
         ]);
@@ -44,6 +63,7 @@ export const getDashboardSummary = async (req, res) => {
             status: task.status,
             projectName: task.project?.name || "Project",
             projectId: task.project?._id || null,
+            assignee: task.assignee || null,
         }));
 
         const projectsOverview = projects.slice(0, 4).map((project) => ({
@@ -141,7 +161,8 @@ export const getDashboardSummary = async (req, res) => {
             },
         });
     } catch (error) {
-        res.status(500).json({
+        const statusCode = error.status || 500;
+        res.status(statusCode).json({
             success: false,
             message: error.message,
         });

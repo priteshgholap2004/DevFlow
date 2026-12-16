@@ -9,17 +9,17 @@ function Button({
   className = "",
 }) {
   const baseStyle =
-    "inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-medium transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:pointer-events-none disabled:opacity-50";
+    "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-tight transition-all duration-200 ease-out active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-primary/35 disabled:pointer-events-none disabled:opacity-45";
 
   const variants = {
     primary:
       "bg-primary text-white hover:bg-primaryHover shadow-glow",
 
     secondary:
-      "bg-card border border-border text-text hover:bg-hover",
+      "bg-surface/90 border border-border text-text hover:bg-hover shadow-sm",
 
     danger:
-      "bg-danger text-white hover:opacity-90",
+      "bg-danger text-white hover:opacity-90 shadow-sm",
   };
 
   return (

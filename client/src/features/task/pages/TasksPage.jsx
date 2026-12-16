@@ -15,8 +15,12 @@ import TaskRow from "../components/TaskRow";
 import TaskBoard from "../components/TaskBoard";
 import TaskModal from "../components/TaskModal";
 import TaskDeleteModal from "../components/TaskDeleteModal";
+import { useWorkspace } from "../../../hooks/useWorkspace";
 
 function TasksPage() {
+    const { activeWorkspace } = useWorkspace();
+    const activeWorkspaceId = activeWorkspace?._id;
+    const workspaceMembers = activeWorkspace?.members || [];
     const [tasks, setTasks] = useState([]);
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -33,7 +37,9 @@ function TasksPage() {
     const [taskToDelete, setTaskToDelete] = useState(null);
 
     const refreshTasks = async () => {
-        const response = await getTasks();
+        const response = await getTasks(
+            activeWorkspaceId ? { workspaceId: activeWorkspaceId } : {}
+        );
         setTasks(response.data.data);
         setError("");
     };
@@ -44,8 +50,12 @@ function TasksPage() {
         const loadInitialData = async () => {
             try {
                 const [tasksRes, projectsRes] = await Promise.all([
-                    getTasks(),
-                    getProjects(),
+                    getTasks(
+                        activeWorkspaceId
+                            ? { workspaceId: activeWorkspaceId }
+                            : {}
+                    ),
+                    getProjects(activeWorkspaceId),
                 ]);
                 if (!ignore) {
                     setTasks(tasksRes.data.data);
@@ -70,7 +80,7 @@ function TasksPage() {
         return () => {
             ignore = true;
         };
-    }, []);
+    }, [activeWorkspaceId]);
 
     const handleSaveTask = async (taskData, taskId) => {
         if (taskId) {
@@ -140,29 +150,29 @@ function TasksPage() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <div className="inline-flex rounded-xl border border-border bg-card p-1">
+                    <div className="inline-flex rounded-full border border-border bg-elevated/80 p-1">
                         <button
                             type="button"
                             onClick={() => setViewMode("list")}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition sm:text-sm ${
                                 viewMode === "list"
-                                    ? "bg-primary text-white"
+                                    ? "bg-surface text-text shadow-sm"
                                     : "text-muted hover:text-text"
                             }`}
                         >
-                            <List size={16} />
+                            <List size={15} />
                             List
                         </button>
                         <button
                             type="button"
                             onClick={() => setViewMode("board")}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition sm:text-sm ${
                                 viewMode === "board"
-                                    ? "bg-primary text-white"
+                                    ? "bg-surface text-text shadow-sm"
                                     : "text-muted hover:text-text"
                             }`}
                         >
-                            <LayoutGrid size={16} />
+                            <LayoutGrid size={15} />
                             Board
                         </button>
                     </div>
@@ -216,7 +226,7 @@ function TasksPage() {
                     <select
                         value={projectFilter}
                         onChange={(e) => setProjectFilter(e.target.value)}
-                        className="rounded-xl border border-border bg-background px-4 py-2 text-sm text-text outline-none transition focus:border-primary"
+                        className="rounded-full border border-border bg-elevated/80 px-4 py-2 text-xs font-medium text-text outline-none transition focus:border-primary sm:text-sm"
                     >
                         <option value="all">All Projects</option>
                         {projects.map((project) => (
@@ -229,7 +239,7 @@ function TasksPage() {
                     <select
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
-                        className="rounded-xl border border-border bg-background px-4 py-2 text-sm text-text outline-none transition focus:border-primary"
+                        className="rounded-full border border-border bg-elevated/80 px-4 py-2 text-xs font-medium text-text outline-none transition focus:border-primary sm:text-sm"
                     >
                         <option value="all">All Status</option>
                         {TASK_STATUSES.map((statusOption) => (
@@ -242,7 +252,7 @@ function TasksPage() {
                     <select
                         value={priorityFilter}
                         onChange={(e) => setPriorityFilter(e.target.value)}
-                        className="rounded-xl border border-border bg-background px-4 py-2 text-sm text-text capitalize outline-none transition focus:border-primary"
+                        className="rounded-full border border-border bg-elevated/80 px-4 py-2 text-xs font-medium text-text capitalize outline-none transition focus:border-primary sm:text-sm"
                     >
                         <option value="all">All Priority</option>
                         {TASK_PRIORITIES.map((priorityOption) => (
@@ -319,6 +329,7 @@ function TasksPage() {
                 onSaveTask={handleSaveTask}
                 selectedTask={selectedTask}
                 projects={projects}
+                members={workspaceMembers}
             />
 
             <TaskDeleteModal

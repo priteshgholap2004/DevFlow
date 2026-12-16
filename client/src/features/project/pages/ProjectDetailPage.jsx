@@ -14,18 +14,18 @@ import { cn, formatDate } from "../../../lib/utils";
 import TaskRow from "../../task/components/TaskRow";
 import TaskModal from "../../task/components/TaskModal";
 import TaskDeleteModal from "../../task/components/TaskDeleteModal";
+import { useWorkspace } from "../../../hooks/useWorkspace";
 
 const statusStyles = {
-    Active:
-        "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-    Review:
-        "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
-    Completed:
-        "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
+    Active: "bg-success/12 text-success",
+    Review: "bg-warning/15 text-warning",
+    Completed: "bg-primary/12 text-primary",
 };
 
 function ProjectDetailPage() {
     const { id } = useParams();
+    const { activeWorkspace } = useWorkspace();
+    const workspaceMembers = activeWorkspace?.members || [];
 
     const [project, setProject] = useState(null);
     const [tasks, setTasks] = useState([]);
@@ -274,6 +274,7 @@ function ProjectDetailPage() {
                 selectedTask={selectedTask}
                 projects={[project]}
                 defaultProjectId={project._id}
+                members={workspaceMembers}
             />
 
             <TaskDeleteModal

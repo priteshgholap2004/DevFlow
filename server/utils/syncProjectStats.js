@@ -1,10 +1,9 @@
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
 
-export async function syncProjectTaskStats(projectId, ownerId) {
+export async function syncProjectTaskStats(projectId) {
     const tasks = await Task.find({
         project: projectId,
-        owner: ownerId,
     }).select("status");
 
     const totalTasks = tasks.length;
@@ -15,7 +14,7 @@ export async function syncProjectTaskStats(projectId, ownerId) {
             : Math.round((completedTasks / totalTasks) * 100);
 
     await Project.findOneAndUpdate(
-        { _id: projectId, owner: ownerId },
+        { _id: projectId },
         {
             tasks: totalTasks,
             progress,

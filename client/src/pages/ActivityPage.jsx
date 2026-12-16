@@ -30,6 +30,9 @@ function ActivityPage() {
     const [activities, setActivities] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [filter, setFilter] = useState("all");
+    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -40,11 +43,14 @@ function ActivityPage() {
             try {
                 const response = await getActivities({
                     entityType: filter,
-                    limit: 50,
+                    limit: 20,
+                    page: 1,
                 });
                 if (!ignore) {
                     setActivities(response.data.data || []);
                     setUnreadCount(response.data.unreadCount || 0);
+                    setHasMore(Boolean(response.data.pagination?.hasMore));
+                    setPage(1);
                     setError("");
                 }
             } catch (err) {
@@ -67,6 +73,28 @@ function ActivityPage() {
             ignore = true;
         };
     }, [filter]);
+
+    const handleLoadMore = async () => {
+        if (loadingMore || !hasMore) return;
+        const nextPage = page + 1;
+        try {
+            setLoadingMore(true);
+            const response = await getActivities({
+                entityType: filter,
+                limit: 20,
+                page: nextPage,
+            });
+            setActivities((prev) => [...prev, ...(response.data.data || [])]);
+            setHasMore(Boolean(response.data.pagination?.hasMore));
+            setPage(nextPage);
+        } catch (err) {
+            setError(
+                err.response?.data?.message || "Failed to load more activity."
+            );
+        } finally {
+            setLoadingMore(false);
+        }
+    };
 
     const handleMarkAllRead = async () => {
         try {
@@ -107,16 +135,16 @@ function ActivityPage() {
                 </div>
             )}
 
-            <div className="flex flex-wrap gap-2">
+            <div className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-elevated/70 p-1">
                 {FILTERS.map((item) => (
                     <button
                         key={item.key}
                         type="button"
                         onClick={() => setFilter(item.key)}
-                        className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+                        className={`rounded-full px-4 py-1.5 text-xs font-medium transition sm:text-sm ${
                             filter === item.key
-                                ? "bg-primary text-white shadow-glow"
-                                : "border border-border bg-card text-muted hover:text-text"
+                                ? "bg-surface text-text shadow-sm"
+                                : "text-muted hover:text-text"
                         }`}
                     >
                         {item.label}
@@ -168,6 +196,18 @@ function ActivityPage() {
                                 </div>
                             );
                         })}
+                    </div>
+                )}
+
+                {!loading && hasMore && (
+                    <div className="mt-6 flex justify-center">
+                        <Button
+                            variant="secondary"
+                            onClick={handleLoadMore}
+                            disabled={loadingMore}
+                        >
+                            {loadingMore ? "Loading..." : "Load More"}
+                        </Button>
                     </div>
                 )}
             </DashboardPanel>

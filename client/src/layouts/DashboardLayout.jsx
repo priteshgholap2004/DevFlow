@@ -15,7 +15,7 @@ function DashboardLayout() {
       {/* Mobile Overlay */}
       {mobileSidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm md:hidden"
           onClick={closeMobileSidebar}
         />
       )}
@@ -27,9 +27,11 @@ function DashboardLayout() {
           className="
             flex-1
             overflow-y-auto
+            overflow-x-hidden
             px-4
             py-5
             sm:px-6
+            sm:py-7
             lg:px-8
             xl:px-10
           "

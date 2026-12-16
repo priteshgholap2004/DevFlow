@@ -1,5 +1,6 @@
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
+import { buildProjectScopeFilter } from "../utils/workspaceAccess.js";
 
 function formatDayKey(date) {
     return date.toISOString().split("T")[0];
@@ -7,23 +8,33 @@ function formatDayKey(date) {
 
 export const getAnalytics = async (req, res) => {
     try {
-        const ownerId = req.user._id;
+        const { workspaceId } = req.query;
+        const projectFilter = await buildProjectScopeFilter(
+            req.user._id,
+            workspaceId
+        );
 
-        const [projects, tasks] = await Promise.all([
-            Project.find({ owner: ownerId }).sort({ progress: -1 }),
-            Task.find({ owner: ownerId }),
-        ]);
+        const projects = await Project.find(projectFilter).sort({
+            progress: -1,
+        });
+        const projectIds = projects.map((p) => p._id);
+        const tasks = await Task.find({ project: { $in: projectIds } });
 
         const totalProjects = projects.length;
-        const activeProjects = projects.filter((p) => p.status === "Active").length;
+        const activeProjects = projects.filter(
+            (p) => p.status === "Active"
+        ).length;
         const totalTasks = tasks.length;
         const completedTasks = tasks.filter((t) => t.status === "Done").length;
         const completionRate =
-            totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+            totalTasks === 0
+                ? 0
+                : Math.round((completedTasks / totalTasks) * 100);
 
         const now = new Date();
         const overdueTasks = tasks.filter(
-            (t) => t.status !== "Done" && t.dueDate && new Date(t.dueDate) < now
+            (t) =>
+                t.status !== "Done" && t.dueDate && new Date(t.dueDate) < now
         ).length;
 
         const projectStatusBreakdown = {
@@ -34,7 +45,8 @@ export const getAnalytics = async (req, res) => {
 
         const taskStatusBreakdown = {
             Todo: tasks.filter((t) => t.status === "Todo").length,
-            "In Progress": tasks.filter((t) => t.status === "In Progress").length,
+            "In Progress": tasks.filter((t) => t.status === "In Progress")
+                .length,
             Review: tasks.filter((t) => t.status === "Review").length,
             Done: completedTasks,
         };
@@ -103,7 +115,8 @@ export const getAnalytics = async (req, res) => {
             },
         });
     } catch (error) {
-        res.status(500).json({
+        const statusCode = error.status || 500;
+        res.status(statusCode).json({
             success: false,
             message: error.message,
         });

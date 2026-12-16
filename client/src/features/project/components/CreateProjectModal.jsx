@@ -104,15 +104,14 @@ function ProjectModalForm({
 
     return (
         <Modal open={open} onClose={onClose}>
-            <div className="w-full max-w-xl rounded-2xl border border-border bg-card shadow-2xl">
-                {/* Header */}
-                <div className="flex items-center justify-between border-b border-border p-6">
+            <div className="w-[92vw] max-w-xl rounded-3xl border border-border bg-card shadow-2xl">
+                <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6 sm:py-5">
                     <div>
-                        <h2 className="text-xl font-semibold text-text">
+                        <h2 className="text-lg font-semibold tracking-tight text-text sm:text-xl">
                             {isEditMode ? "Edit Project" : "Create New Project"}
                         </h2>
 
-                        <p className="mt-1 text-sm text-muted">
+                        <p className="mt-0.5 text-xs text-muted sm:text-sm">
                             {isEditMode
                                 ? "Update the project details."
                                 : "Fill in the project details below."}
@@ -122,23 +121,22 @@ function ProjectModalForm({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-lg p-2 transition hover:bg-background"
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition hover:bg-hover hover:text-text"
                         aria-label="Close modal"
                     >
                         ✕
                     </button>
                 </div>
 
-                {/* Body */}
-                <div className="space-y-5 p-6">
+                <div className="space-y-4 p-5 sm:space-y-5 sm:p-6">
                     {errors.submit && (
-                        <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+                        <div className="rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
                             {errors.submit}
                         </div>
                     )}
 
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-text">
+                        <label className="mb-1.5 block text-xs font-medium text-muted">
                             Project Name
                         </label>
 
@@ -148,18 +146,18 @@ function ProjectModalForm({
                             value={formData.name}
                             onChange={handleChange}
                             placeholder="Enter project name"
-                            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text placeholder:text-muted outline-none focus:border-primary"
+                            className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
                         />
 
                         {errors.name && (
-                            <p className="mt-2 text-sm text-danger">
+                            <p className="mt-1.5 text-xs text-danger">
                                 {errors.name}
                             </p>
                         )}
                     </div>
 
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-text">
+                        <label className="mb-1.5 block text-xs font-medium text-muted">
                             Description
                         </label>
 
@@ -167,21 +165,21 @@ function ProjectModalForm({
                             name="description"
                             value={formData.description}
                             onChange={handleChange}
-                            rows="5"
+                            rows="4"
                             placeholder="Describe your project..."
-                            className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-text placeholder:text-muted outline-none focus:border-primary"
+                            className="w-full resize-none rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
                         />
 
                         {errors.description && (
-                            <p className="mt-2 text-sm text-danger">
+                            <p className="mt-1.5 text-xs text-danger">
                                 {errors.description}
                             </p>
                         )}
                     </div>
 
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div className="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-text">
+                            <label className="mb-1.5 block text-xs font-medium text-muted">
                                 Status
                             </label>
 
@@ -189,7 +187,7 @@ function ProjectModalForm({
                                 name="status"
                                 value={formData.status}
                                 onChange={handleChange}
-                                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text placeholder:text-muted outline-none focus:border-primary"
+                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
                             >
                                 <option value="Active">Active</option>
                                 <option value="Review">Review</option>
@@ -198,7 +196,7 @@ function ProjectModalForm({
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-text">
+                            <label className="mb-1.5 block text-xs font-medium text-muted">
                                 Due Date
                             </label>
 
@@ -207,11 +205,11 @@ function ProjectModalForm({
                                 name="dueDate"
                                 value={formData.dueDate}
                                 onChange={handleChange}
-                                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text placeholder:text-muted outline-none focus:border-primary"
+                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
                             />
 
                             {errors.dueDate && (
-                                <p className="mt-2 text-sm text-danger">
+                                <p className="mt-1.5 text-xs text-danger">
                                     {errors.dueDate}
                                 </p>
                             )}
@@ -219,12 +217,11 @@ function ProjectModalForm({
                     </div>
                 </div>
 
-                {/* Footer */}
-                <div className="flex justify-end gap-3 border-t border-border p-6">
+                <div className="flex justify-end gap-3 border-t border-border px-5 py-4 sm:px-6">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-xl border border-border px-5 py-2.5 text-text transition hover:bg-background"
+                        className="rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-medium text-text transition hover:bg-hover"
                     >
                         Cancel
                     </button>
@@ -233,9 +230,9 @@ function ProjectModalForm({
                         type="button"
                         onClick={handleSubmit}
                         disabled={!isFormValid || submitting}
-                        className={`rounded-xl px-5 py-2.5 text-white transition ${
+                        className={`rounded-full px-5 py-2.5 text-sm font-medium text-white shadow-glow transition ${
                             isFormValid && !submitting
-                                ? "bg-primary hover:opacity-90"
+                                ? "bg-primary hover:bg-primaryHover"
                                 : "cursor-not-allowed bg-primary/50"
                         }`}
                     >

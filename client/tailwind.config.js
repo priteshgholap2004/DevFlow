@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: [
     "./index.html",
     "./src/**/*.{js,jsx}",
@@ -7,38 +8,47 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "#09090B",     // App background
-        surface: "#0F172A",        // Sidebar/Navbar
-        card: "#111827",           // Cards & inputs
-        hover: "#1E293B",          // Hover states
+        background: "rgb(var(--color-background) / <alpha-value>)",
+        surface: "rgb(var(--color-surface) / <alpha-value>)",
+        card: "rgb(var(--color-card) / <alpha-value>)",
+        elevated: "rgb(var(--color-elevated) / <alpha-value>)",
+        hover: "rgb(var(--color-hover) / <alpha-value>)",
+        border: "var(--color-border)",
 
-        border: "rgba(255,255,255,0.06)",
+        primary: "rgb(var(--color-primary) / <alpha-value>)",
+        primaryHover: "rgb(var(--color-primary-hover) / <alpha-value>)",
 
-        primary: "#3B82F6",        // Accent
-        primaryHover: "#2563EB",
+        text: "rgb(var(--color-text) / <alpha-value>)",
+        muted: "rgb(var(--color-muted) / <alpha-value>)",
 
-        text: "#F8FAFC",
-        muted: "#94A3B8",
-
-        success: "#22C55E",
-        warning: "#F59E0B",
-        danger: "#EF4444",
+        success: "rgb(var(--color-success) / <alpha-value>)",
+        warning: "rgb(var(--color-warning) / <alpha-value>)",
+        danger: "rgb(var(--color-danger) / <alpha-value>)",
       },
 
       fontFamily: {
-        sans: ["Inter", "sans-serif"],
+        sans: [
+          "-apple-system",
+          "BlinkMacSystemFont",
+          '"SF Pro Display"',
+          '"SF Pro Text"',
+          "Inter",
+          "system-ui",
+          "sans-serif",
+        ],
       },
 
       borderRadius: {
         xl: "14px",
-        "2xl": "18px",
+        "2xl": "20px",
+        "3xl": "26px",
       },
 
       boxShadow: {
-        card: "0 10px 30px rgba(0,0,0,.25)",
-        glow: "0 0 20px rgba(59,130,246,.18)",
+        card: "var(--shadow-card)",
+        glow: "var(--shadow-glow)",
       },
     },
   },
   plugins: [],
-}
+};

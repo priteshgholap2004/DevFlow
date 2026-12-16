@@ -2,6 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-background: 245 245 247;
+  --color-surface: 255 255 255;
+  --color-card: 255 255 255;
+  --color-elevated: 242 242 247;
+  --color-hover: 235 235 240;
+  --color-border: rgba(0, 0, 0, 0.08);
+
+  --color-primary: 0 122 255;
+  --color-primary-hover: 0 102 214;
+
+  --color-text: 29 29 31;
+  --color-muted: 110 110 115;
+
+  --color-success: 52 199 89;
+  --color-warning: 255 149 0;
+  --color-danger: 255 59 48;
+
+  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-glow: 0 4px 16px rgba(0, 122, 255, 0.24);
+}
+
+.dark {
+  --color-background: 0 0 0;
+  --color-surface: 28 28 30;
+  --color-card: 28 28 30;
+  --color-elevated: 44 44 46;
+  --color-hover: 44 44 46;
+  --color-border: rgba(255, 255, 255, 0.1);
+
+  --color-primary: 10 132 255;
+  --color-primary-hover: 64 156 255;
+
+  --color-text: 245 245 247;
+  --color-muted: 152 152 157;
+
+  --color-success: 48 209 88;
+  --color-warning: 255 159 10;
+  --color-danger: 255 69 58;
+
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-glow: 0 4px 20px rgba(10, 132, 255, 0.28);
+}
+
 body {
-  font-family: 'Inter', sans-serif;
+  background-color: rgb(var(--color-background));
+  color: rgb(var(--color-text));
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

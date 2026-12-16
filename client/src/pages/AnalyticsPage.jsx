@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import DashboardPanel from "../components/common/DashboardPanel";
 import StatCard from "../features/dashboard/components/StatCard";
 import { getAnalytics } from "../api/analyticsApi";
+import { useWorkspace } from "../hooks/useWorkspace";
 
 function BreakdownRow({ label, count, total, colorClass }) {
     const pct = total === 0 ? 0 : Math.round((count / total) * 100);
@@ -31,6 +32,8 @@ function BreakdownRow({ label, count, total, colorClass }) {
 }
 
 function AnalyticsPage() {
+    const { activeWorkspace } = useWorkspace();
+    const activeWorkspaceId = activeWorkspace?._id;
     const [analytics, setAnalytics] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -40,7 +43,7 @@ function AnalyticsPage() {
 
         const loadAnalytics = async () => {
             try {
-                const response = await getAnalytics();
+                const response = await getAnalytics(activeWorkspaceId);
                 if (!ignore) {
                     setAnalytics(response.data.data);
                     setError("");
@@ -64,7 +67,7 @@ function AnalyticsPage() {
         return () => {
             ignore = true;
         };
-    }, []);
+    }, [activeWorkspaceId]);
 
     const summary = analytics?.summary;
     const velocity = analytics?.velocity || [];
@@ -323,7 +326,7 @@ function AnalyticsPage() {
                                 <Link
                                     key={project._id}
                                     to={`/dashboard/projects/${project._id}`}
-                                    className="block rounded-xl border border-border bg-background p-3.5 transition hover:border-primary/40"
+                                    className="block rounded-2xl border border-border bg-elevated/50 p-3.5 transition hover:border-primary/40 hover:bg-surface"
                                 >
                                     <div className="mb-2 flex items-center justify-between text-sm">
                                         <span className="font-medium text-text">

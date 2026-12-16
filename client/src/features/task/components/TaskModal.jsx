@@ -12,6 +12,8 @@ function getInitialTaskForm(selectedTask, defaultProjectId, projects) {
                 selectedTask.project ||
                 defaultProjectId ||
                 "",
+            assignee:
+                selectedTask.assignee?._id || selectedTask.assignee || "",
             status: selectedTask.status || "Todo",
             priority: selectedTask.priority || "medium",
             dueDate: selectedTask.dueDate
@@ -24,6 +26,7 @@ function getInitialTaskForm(selectedTask, defaultProjectId, projects) {
         title: "",
         description: "",
         project: defaultProjectId || projects[0]?._id || "",
+        assignee: "",
         status: "Todo",
         priority: "medium",
         dueDate: "",
@@ -36,6 +39,7 @@ function TaskModalForm({
     onSaveTask,
     selectedTask,
     projects = [],
+    members = [],
     defaultProjectId = "",
 }) {
     const [formData, setFormData] = useState(() =>
@@ -87,6 +91,7 @@ function TaskModalForm({
                     ...formData,
                     title: formData.title.trim(),
                     description: formData.description.trim(),
+                    assignee: formData.assignee || null,
                 },
                 selectedTask?._id
             );
@@ -103,13 +108,13 @@ function TaskModalForm({
 
     return (
         <Modal open={open} onClose={onClose}>
-            <div className="w-full max-w-xl rounded-2xl border border-border bg-card shadow-2xl">
-                <div className="flex items-center justify-between border-b border-border p-6">
+            <div className="w-[92vw] max-w-xl rounded-3xl border border-border bg-card shadow-2xl">
+                <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6 sm:py-5">
                     <div>
-                        <h2 className="text-xl font-semibold text-text">
+                        <h2 className="text-lg font-semibold tracking-tight text-text sm:text-xl">
                             {isEditMode ? "Edit Task" : "Create New Task"}
                         </h2>
-                        <p className="mt-1 text-sm text-muted">
+                        <p className="mt-0.5 text-xs text-muted sm:text-sm">
                             {isEditMode
                                 ? "Update the task details."
                                 : "Add a task and link it to a project."}
@@ -119,22 +124,22 @@ function TaskModalForm({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-lg p-2 transition hover:bg-background"
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-muted transition hover:bg-hover hover:text-text"
                         aria-label="Close modal"
                     >
                         ✕
                     </button>
                 </div>
 
-                <div className="space-y-5 p-6">
+                <div className="space-y-4 p-5 sm:space-y-5 sm:p-6">
                     {errors.submit && (
-                        <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+                        <div className="rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
                             {errors.submit}
                         </div>
                     )}
 
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-text">
+                        <label className="mb-1.5 block text-xs font-medium text-muted">
                             Task Title
                         </label>
                         <input
@@ -143,17 +148,17 @@ function TaskModalForm({
                             value={formData.title}
                             onChange={handleChange}
                             placeholder="Enter task title"
-                            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text placeholder:text-muted outline-none focus:border-primary"
+                            className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
                         />
                         {errors.title && (
-                            <p className="mt-2 text-sm text-danger">
+                            <p className="mt-1.5 text-xs text-danger">
                                 {errors.title}
                             </p>
                         )}
                     </div>
 
                     <div>
-                        <label className="mb-2 block text-sm font-medium text-text">
+                        <label className="mb-1.5 block text-xs font-medium text-muted">
                             Description
                         </label>
                         <textarea
@@ -162,13 +167,13 @@ function TaskModalForm({
                             onChange={handleChange}
                             rows="3"
                             placeholder="Add optional details..."
-                            className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-text placeholder:text-muted outline-none focus:border-primary"
+                            className="w-full resize-none rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
                         />
                     </div>
 
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div className="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-text">
+                            <label className="mb-1.5 block text-xs font-medium text-muted">
                                 Project
                             </label>
                             <select
@@ -176,7 +181,7 @@ function TaskModalForm({
                                 value={formData.project}
                                 onChange={handleChange}
                                 disabled={Boolean(defaultProjectId) && !isEditMode}
-                                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text outline-none focus:border-primary disabled:opacity-70"
+                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:bg-surface disabled:opacity-65"
                             >
                                 <option value="">Select project</option>
                                 {projects.map((project) => (
@@ -186,41 +191,49 @@ function TaskModalForm({
                                 ))}
                             </select>
                             {errors.project && (
-                                <p className="mt-2 text-sm text-danger">
+                                <p className="mt-1.5 text-xs text-danger">
                                     {errors.project}
                                 </p>
                             )}
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-text">
-                                Due Date
+                            <label className="mb-1.5 block text-xs font-medium text-muted">
+                                Assignee
                             </label>
-                            <input
-                                type="date"
-                                name="dueDate"
-                                value={formData.dueDate}
+                            <select
+                                name="assignee"
+                                value={formData.assignee}
                                 onChange={handleChange}
-                                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text outline-none focus:border-primary"
-                            />
-                            {errors.dueDate && (
-                                <p className="mt-2 text-sm text-danger">
-                                    {errors.dueDate}
-                                </p>
-                            )}
+                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
+                            >
+                                <option value="">Unassigned</option>
+                                {members.map((member) => {
+                                    const memberUser = member.user;
+                                    if (!memberUser) return null;
+                                    return (
+                                        <option
+                                            key={memberUser._id}
+                                            value={memberUser._id}
+                                        >
+                                            {memberUser.name}
+                                        </option>
+                                    );
+                                })}
+                            </select>
                         </div>
                     </div>
 
-                    <div className="grid gap-5 md:grid-cols-2">
+                    <div className="grid gap-4 sm:grid-cols-3">
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-text">
+                            <label className="mb-1.5 block text-xs font-medium text-muted">
                                 Status
                             </label>
                             <select
                                 name="status"
                                 value={formData.status}
                                 onChange={handleChange}
-                                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text outline-none focus:border-primary"
+                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
                             >
                                 {TASK_STATUSES.map((statusOption) => (
                                     <option key={statusOption} value={statusOption}>
@@ -231,14 +244,14 @@ function TaskModalForm({
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-text">
+                            <label className="mb-1.5 block text-xs font-medium text-muted">
                                 Priority
                             </label>
                             <select
                                 name="priority"
                                 value={formData.priority}
                                 onChange={handleChange}
-                                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text capitalize outline-none focus:border-primary"
+                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text capitalize outline-none transition focus:border-primary focus:bg-surface"
                             >
                                 {TASK_PRIORITIES.map((priorityOption) => (
                                     <option
@@ -251,14 +264,32 @@ function TaskModalForm({
                                 ))}
                             </select>
                         </div>
+
+                        <div>
+                            <label className="mb-1.5 block text-xs font-medium text-muted">
+                                Due Date
+                            </label>
+                            <input
+                                type="date"
+                                name="dueDate"
+                                value={formData.dueDate}
+                                onChange={handleChange}
+                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
+                            />
+                            {errors.dueDate && (
+                                <p className="mt-1.5 text-xs text-danger">
+                                    {errors.dueDate}
+                                </p>
+                            )}
+                        </div>
                     </div>
                 </div>
 
-                <div className="flex justify-end gap-3 border-t border-border p-6">
+                <div className="flex justify-end gap-3 border-t border-border px-5 py-4 sm:px-6">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-xl border border-border px-5 py-2.5 text-text transition hover:bg-background"
+                        className="rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-medium text-text transition hover:bg-hover"
                     >
                         Cancel
                     </button>
@@ -267,9 +298,9 @@ function TaskModalForm({
                         type="button"
                         onClick={handleSubmit}
                         disabled={!isFormValid || submitting}
-                        className={`rounded-xl px-5 py-2.5 text-white transition ${
+                        className={`rounded-full px-5 py-2.5 text-sm font-medium text-white shadow-glow transition ${
                             isFormValid && !submitting
-                                ? "bg-primary hover:opacity-90"
+                                ? "bg-primary hover:bg-primaryHover"
                                 : "cursor-not-allowed bg-primary/50"
                         }`}
                     >

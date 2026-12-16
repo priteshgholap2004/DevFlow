@@ -1,12 +1,15 @@
 import { useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import DashboardPanel from "../components/common/DashboardPanel";
 import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
 import { updatePassword, updateProfile } from "../api/authApi";
 import { useAuth } from "../hooks/useAuth";
+import { useTheme } from "../hooks/useTheme";
 
 function Settings() {
     const { user, updateUser } = useAuth();
+    const { theme, setTheme } = useTheme();
 
     const [profileForm, setProfileForm] = useState({
         name: user?.name || "",
@@ -118,13 +121,47 @@ function Settings() {
     };
 
     return (
-        <div className="mx-auto max-w-4xl space-y-8">
+        <div className="mx-auto max-w-4xl space-y-6 sm:space-y-8">
             <div>
-                <h1 className="text-3xl font-bold text-text">Settings</h1>
-                <p className="mt-2 text-muted">
-                    Update your profile details and account password.
+                <h1 className="text-2xl font-bold tracking-tight text-text sm:text-3xl">
+                    Settings
+                </h1>
+                <p className="mt-1.5 text-sm text-muted">
+                    Customize appearance, profile details, and account security.
                 </p>
             </div>
+
+            <DashboardPanel
+                title="Appearance"
+                description="Choose between crisp Apple Light and Dark themes."
+            >
+                <div className="inline-flex rounded-full border border-border bg-elevated/80 p-1">
+                    <button
+                        type="button"
+                        onClick={() => setTheme("light")}
+                        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm ${
+                            theme === "light"
+                                ? "bg-surface text-text shadow-sm"
+                                : "text-muted hover:text-text"
+                        }`}
+                    >
+                        <Sun size={15} />
+                        Light
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setTheme("dark")}
+                        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm ${
+                            theme === "dark"
+                                ? "bg-surface text-text shadow-sm"
+                                : "text-muted hover:text-text"
+                        }`}
+                    >
+                        <Moon size={15} />
+                        Dark
+                    </button>
+                </div>
+            </DashboardPanel>
 
             <DashboardPanel
                 title="Profile Information"
@@ -137,11 +174,11 @@ function Settings() {
                             image={profileForm.avatar}
                             size="lg"
                         />
-                        <div>
-                            <p className="font-semibold text-text">
+                        <div className="min-w-0">
+                            <p className="truncate font-semibold text-text">
                                 {profileForm.name || user?.name}
                             </p>
-                            <p className="text-xs text-muted">
+                            <p className="truncate text-xs text-muted">
                                 {profileForm.email || user?.email}
                             </p>
                         </div>
@@ -149,10 +186,10 @@ function Settings() {
 
                     {profileFeedback.text && (
                         <div
-                            className={`rounded-xl border px-4 py-3 text-sm ${
+                            className={`rounded-2xl border px-4 py-3 text-sm ${
                                 profileFeedback.type === "error"
-                                    ? "border-danger/30 bg-danger/10 text-danger"
-                                    : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                    ? "border-danger/25 bg-danger/10 text-danger"
+                                    : "border-success/25 bg-success/10 text-success"
                             }`}
                         >
                             {profileFeedback.text}
@@ -161,7 +198,7 @@ function Settings() {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-text">
+                            <label className="mb-1.5 block text-xs font-medium text-muted">
                                 Full Name
                             </label>
                             <input
@@ -173,12 +210,12 @@ function Settings() {
                                         name: e.target.value,
                                     }))
                                 }
-                                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-text outline-none focus:border-primary"
+                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
                             />
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-text">
+                            <label className="mb-1.5 block text-xs font-medium text-muted">
                                 Email
                             </label>
                             <input
@@ -190,13 +227,13 @@ function Settings() {
                                         email: e.target.value,
                                     }))
                                 }
-                                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-text outline-none focus:border-primary"
+                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
                             />
                         </div>
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block text-sm font-medium text-text">
+                        <label className="mb-1.5 block text-xs font-medium text-muted">
                             Avatar URL (Optional)
                         </label>
                         <input
@@ -209,7 +246,7 @@ function Settings() {
                                 }))
                             }
                             placeholder="https://example.com/avatar.png"
-                            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-text placeholder:text-muted outline-none focus:border-primary"
+                            className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
                         />
                     </div>
 
@@ -228,10 +265,10 @@ function Settings() {
                 <form onSubmit={handlePasswordSubmit} className="space-y-4">
                     {passwordFeedback.text && (
                         <div
-                            className={`rounded-xl border px-4 py-3 text-sm ${
+                            className={`rounded-2xl border px-4 py-3 text-sm ${
                                 passwordFeedback.type === "error"
-                                    ? "border-danger/30 bg-danger/10 text-danger"
-                                    : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                    ? "border-danger/25 bg-danger/10 text-danger"
+                                    : "border-success/25 bg-success/10 text-success"
                             }`}
                         >
                             {passwordFeedback.text}
@@ -239,7 +276,7 @@ function Settings() {
                     )}
 
                     <div>
-                        <label className="mb-1.5 block text-sm font-medium text-text">
+                        <label className="mb-1.5 block text-xs font-medium text-muted">
                             Current Password
                         </label>
                         <input
@@ -251,13 +288,13 @@ function Settings() {
                                     currentPassword: e.target.value,
                                 }))
                             }
-                            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-text outline-none focus:border-primary"
+                            className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
                         />
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-text">
+                            <label className="mb-1.5 block text-xs font-medium text-muted">
                                 New Password
                             </label>
                             <input
@@ -270,12 +307,12 @@ function Settings() {
                                     }))
                                 }
                                 placeholder="Minimum 6 characters"
-                                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-text placeholder:text-muted outline-none focus:border-primary"
+                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
                             />
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-text">
+                            <label className="mb-1.5 block text-xs font-medium text-muted">
                                 Confirm New Password
                             </label>
                             <input
@@ -287,7 +324,7 @@ function Settings() {
                                         confirmPassword: e.target.value,
                                     }))
                                 }
-                                className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-text outline-none focus:border-primary"
+                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
                             />
                         </div>
                     </div>

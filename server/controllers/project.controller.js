@@ -2,6 +2,11 @@ import mongoose from "mongoose";
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
 import { recordActivity } from "../utils/recordActivity.js";
+import {
+    buildProjectScopeFilter,
+    findAccessibleProject,
+    verifyWorkspaceAccess,
+} from "../utils/workspaceAccess.js";
 
 const ALLOWED_PROJECT_FIELDS = [
     "name",
@@ -25,7 +30,8 @@ function pickProjectFields(body = {}) {
 }
 
 function handleControllerError(res, error) {
-    const statusCode = error.name === "ValidationError" ? 400 : 500;
+    const statusCode =
+        error.status || (error.name === "ValidationError" ? 400 : 500);
     return res.status(statusCode).json({
         success: false,
         message: error.message,
@@ -35,6 +41,17 @@ function handleControllerError(res, error) {
 export const createProject = async (req, res) => {
     try {
         const projectData = pickProjectFields(req.body);
+
+        if (projectData.workspace) {
+            const ws = await verifyWorkspaceAccess(
+                projectData.workspace,
+                req.user._id
+            );
+            if (projectData.members === undefined) {
+                projectData.members = ws.members.length || 1;
+            }
+        }
+
         const project = await Project.create({
             ...projectData,
             owner: req.user._id,
@@ -62,9 +79,10 @@ export const createProject = async (req, res) => {
 
 export const getProjects = async (req, res) => {
     try {
-        const projects = await Project.find({
-            owner: req.user._id,
-        }).sort({ createdAt: -1 });
+        const { workspaceId } = req.query;
+        const filter = await buildProjectScopeFilter(req.user._id, workspaceId);
+
+        const projects = await Project.find(filter).sort({ createdAt: -1 });
 
         res.status(200).json({
             success: true,
@@ -87,10 +105,7 @@ export const getProjectById = async (req, res) => {
             });
         }
 
-        const project = await Project.findOne({
-            _id: id,
-            owner: req.user._id,
-        });
+        const project = await findAccessibleProject(id, req.user._id);
 
         if (!project) {
             return res.status(404).json({
@@ -119,26 +134,23 @@ export const updateProject = async (req, res) => {
             });
         }
 
-        const updates = pickProjectFields(req.body);
-
-        const project = await Project.findOneAndUpdate(
-            {
-                _id: id,
-                owner: req.user._id,
-            },
-            updates,
-            {
-                returnDocument: "after",
-                runValidators: true,
-            }
-        );
-
-        if (!project) {
+        const existing = await findAccessibleProject(id, req.user._id);
+        if (!existing) {
             return res.status(404).json({
                 success: false,
                 message: "Project not found",
             });
         }
+
+        const updates = pickProjectFields(req.body);
+        if (updates.workspace) {
+            await verifyWorkspaceAccess(updates.workspace, req.user._id);
+        }
+
+        const project = await Project.findOneAndUpdate({ _id: id }, updates, {
+            returnDocument: "after",
+            runValidators: true,
+        });
 
         await recordActivity({
             user: req.user._id,
@@ -171,21 +183,18 @@ export const deleteProject = async (req, res) => {
             });
         }
 
-        const project = await Project.findOneAndDelete({
-            _id: id,
-            owner: req.user._id,
-        });
-
-        if (!project) {
+        const existing = await findAccessibleProject(id, req.user._id);
+        if (!existing) {
             return res.status(404).json({
                 success: false,
                 message: "Project not found",
             });
         }
 
+        const project = await Project.findOneAndDelete({ _id: id });
+
         await Task.deleteMany({
             project: id,
-            owner: req.user._id,
         });
 
         await recordActivity({

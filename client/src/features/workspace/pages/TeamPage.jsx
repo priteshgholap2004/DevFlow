@@ -14,9 +14,9 @@ import { useAuth } from "../../../hooks/useAuth";
 import { useWorkspace } from "../../../hooks/useWorkspace";
 
 const roleBadgeStyles = {
-    Owner: "bg-primary/15 text-primary",
-    Admin: "bg-yellow-500/15 text-yellow-400",
-    Member: "bg-slate-500/15 text-slate-300",
+    Owner: "bg-primary/12 text-primary",
+    Admin: "bg-warning/15 text-warning",
+    Member: "bg-hover text-muted",
 };
 
 function TeamPage() {
@@ -221,12 +221,12 @@ function TeamPage() {
                             value={inviteEmail}
                             onChange={(e) => setInviteEmail(e.target.value)}
                             placeholder="teammate@example.com"
-                            className="flex-1 rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-text placeholder:text-muted outline-none focus:border-primary"
+                            className="flex-1 rounded-full border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
                         />
                         <select
                             value={inviteRole}
                             onChange={(e) => setInviteRole(e.target.value)}
-                            className="rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-text outline-none focus:border-primary"
+                            className="rounded-full border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
                         >
                             <option value="Member">Member</option>
                             <option value="Admin">Admin</option>
@@ -348,14 +348,14 @@ function TeamPage() {
             >
                 <form
                     onSubmit={handleCreateWorkspace}
-                    className="w-[92vw] max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-5"
+                    className="w-[92vw] max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-5"
                 >
-                    <h2 className="text-xl font-semibold text-text">
+                    <h2 className="text-xl font-semibold tracking-tight text-text">
                         Create Workspace
                     </h2>
 
                     <div>
-                        <label className="mb-1.5 block text-sm font-medium text-text">
+                        <label className="mb-1.5 block text-xs font-medium text-muted">
                             Workspace Name
                         </label>
                         <input
@@ -363,12 +363,12 @@ function TeamPage() {
                             value={newWsName}
                             onChange={(e) => setNewWsName(e.target.value)}
                             placeholder="e.g. Engineering Core"
-                            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-text placeholder:text-muted outline-none focus:border-primary"
+                            className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
                         />
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block text-sm font-medium text-text">
+                        <label className="mb-1.5 block text-xs font-medium text-muted">
                             Description
                         </label>
                         <textarea
@@ -376,7 +376,7 @@ function TeamPage() {
                             value={newWsDesc}
                             onChange={(e) => setNewWsDesc(e.target.value)}
                             placeholder="What is this workspace for?"
-                            className="w-full resize-none rounded-xl border border-border bg-background px-4 py-3 text-sm text-text placeholder:text-muted outline-none focus:border-primary"
+                            className="w-full resize-none rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
                         />
                     </div>
 

@@ -3,9 +3,12 @@ import { CheckSquare, FolderKanban, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Modal from "../ui/Modal";
 import { globalSearch } from "../../api/searchApi";
+import { useWorkspace } from "../../hooks/useWorkspace";
 
 function GlobalSearchPanel({ open, onClose }) {
     const navigate = useNavigate();
+    const { activeWorkspace } = useWorkspace();
+    const activeWorkspaceId = activeWorkspace?._id;
     const [query, setQuery] = useState("");
     const [results, setResults] = useState({ projects: [], tasks: [] });
     const [loading, setLoading] = useState(false);
@@ -20,7 +23,7 @@ function GlobalSearchPanel({ open, onClose }) {
         const timer = setTimeout(async () => {
             try {
                 setLoading(true);
-                const response = await globalSearch(trimmed);
+                const response = await globalSearch(trimmed, activeWorkspaceId);
                 if (!ignore) {
                     setResults(response.data.data || { projects: [], tasks: [] });
                 }
@@ -39,7 +42,7 @@ function GlobalSearchPanel({ open, onClose }) {
             ignore = true;
             clearTimeout(timer);
         };
-    }, [query]);
+    }, [query, activeWorkspaceId]);
 
     const trimmedQuery = query.trim();
     const projects = trimmedQuery ? results.projects : [];
@@ -53,7 +56,7 @@ function GlobalSearchPanel({ open, onClose }) {
 
     return (
         <Modal open={open} onClose={onClose}>
-            <div className="w-[92vw] max-w-xl overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+            <div className="w-[92vw] max-w-xl overflow-hidden rounded-3xl border border-border bg-card/95 shadow-2xl backdrop-blur-2xl">
                 <div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
                     <Search size={18} className="shrink-0 text-muted" />
                     <input

@@ -51,7 +51,14 @@
 
 ---
 
-## Phase 5: Testing, Deployment & Polish (Pending)
-- Add backend unit/integration tests (e.g., Vitest/Jest + Supertest) and frontend component tests (React Testing Library).
-- Add rate limiting, Helmet security headers, and strict CORS origin allowlisting for production.
-- Configure CI workflow (lint, build, test) and production deployment scripts.
+## Phase 5: Testing, Deployment & Polish (Completed)
+- **Automated Testing**:
+  - Added backend integration test suite (`server/tests/api.test.js` with `server/tests/helpers/memoryStore.js`) using `node --test`, covering security headers, CORS allowlisting, rate limiting, auth/profile/password, workspaces/team roles, projects, tasks progress sync, search, analytics, activities, and dashboard summary.
+  - Added frontend utility and React component SSR rendering tests (`client/tests/app.test.js`) using `node --test` and Vite `ssrLoadModule`.
+- **Security Hardening**:
+  - Added `securityHeaders` middleware (`server/middleware/security.middleware.js`) and disabled `x-powered-by`.
+  - Added `createRateLimiter` middleware (`server/middleware/rateLimit.middleware.js`) for `/api` and auth login/register endpoints.
+  - Configured strict `CORS_ORIGIN` allowlisting and added `GET /api/health` in `server/app.js`.
+- **Deployment & CI**:
+  - Added `.github/workflows/ci.yml` running server tests and client lint, tests, and Vite build.
+  - Added `server/.env.example`, `client/.env.example`, `server/Dockerfile`, `client/Dockerfile`, `client/nginx.conf`, `docker-compose.yml`, root `package.json`, and `README.md`.

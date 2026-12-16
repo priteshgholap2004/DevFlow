@@ -128,6 +128,7 @@ devflow/
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
 | `GET` | `/` | Public | Health check (`DevFlow API is running`) |
+| `GET` | `/api/health` | Public | Structured health status (`status`, `uptime`, `timestamp`) |
 | `POST` | `/api/auth/register` | Public | Register user & return JWT + profile |
 | `POST` | `/api/auth/login` | Public | Authenticate user & return JWT + profile |
 | `GET` | `/api/auth/me` | Bearer | Get current authenticated user profile |

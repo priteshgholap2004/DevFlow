@@ -10,8 +10,11 @@ import {
 import ProjectToolbar from "../components/ProjectToolbar";
 import CreateProjectModal from "../components/CreateProjectModal";
 import Modal from "../../../components/ui/Modal";
+import { useWorkspace } from "../../../hooks/useWorkspace";
 
 function ProjectsPage() {
+    const { activeWorkspace } = useWorkspace();
+    const activeWorkspaceId = activeWorkspace?._id;
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("all");
     const [sort, setSort] = useState("newest");
@@ -27,7 +30,7 @@ function ProjectsPage() {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
     const refreshProjects = async () => {
-        const response = await getProjects();
+        const response = await getProjects(activeWorkspaceId);
         setProjects(response.data.data);
         setError("");
     };
@@ -37,7 +40,7 @@ function ProjectsPage() {
 
         const loadProjects = async () => {
             try {
-                const response = await getProjects();
+                const response = await getProjects(activeWorkspaceId);
                 if (!ignore) {
                     setProjects(response.data.data);
                     setError("");
@@ -61,10 +64,13 @@ function ProjectsPage() {
         return () => {
             ignore = true;
         };
-    }, []);
+    }, [activeWorkspaceId]);
 
     const handleCreateProject = async (projectData) => {
-        await createProject(projectData);
+        await createProject({
+            ...projectData,
+            ...(activeWorkspaceId ? { workspace: activeWorkspaceId } : {}),
+        });
         await refreshProjects();
     };
 
@@ -217,7 +223,7 @@ function ProjectsPage() {
                     setProjectToDelete(null);
                 }}
             >
-                <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
+                <div className="w-[92vw] max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl">
                     <h2 className="text-xl font-semibold text-text">
                         Delete Project
                     </h2>

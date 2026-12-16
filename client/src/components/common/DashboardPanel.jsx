@@ -9,27 +9,27 @@ function DashboardPanel({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-border bg-card shadow-card",
+        "rounded-2xl border border-border bg-card shadow-card transition-colors",
         className
       )}
     >
       {(title || description) && (
-        <div className="border-b border-border px-6 py-5">
+        <div className="border-b border-border px-5 py-4 sm:px-6 sm:py-5">
           {title && (
-            <h2 className="text-lg font-semibold text-text">
+            <h2 className="text-base font-semibold tracking-tight text-text sm:text-lg">
               {title}
             </h2>
           )}
 
           {description && (
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-0.5 text-xs text-muted sm:text-sm">
               {description}
             </p>
           )}
         </div>
       )}
 
-      <div className="p-6">
+      <div className="p-5 sm:p-6">
         {children}
       </div>
     </section>

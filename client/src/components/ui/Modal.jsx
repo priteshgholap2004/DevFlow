@@ -12,7 +12,6 @@ function Modal({ open, onClose, children }) {
         };
 
         document.addEventListener("keydown", handleKeyDown);
-
         document.body.style.overflow = "hidden";
 
         return () => {
@@ -25,10 +24,11 @@ function Modal({ open, onClose, children }) {
 
     return createPortal(
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-3 backdrop-blur-md sm:p-6"
             onClick={onClose}
         >
             <div
+                className="max-h-[92vh] w-full max-w-fit overflow-y-auto rounded-3xl"
                 onClick={(e) => e.stopPropagation()}
             >
                 {children}

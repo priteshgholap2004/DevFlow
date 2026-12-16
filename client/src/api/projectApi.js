@@ -1,7 +1,9 @@
 import api from "./axios";
 
-export const getProjects = () => {
-    return api.get("/projects");
+export const getProjects = (workspaceId) => {
+    return api.get("/projects", {
+        params: workspaceId ? { workspaceId } : {},
+    });
 };
 
 export const getProjectById = (id) => {

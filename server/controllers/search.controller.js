@@ -1,5 +1,6 @@
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
+import { buildProjectScopeFilter } from "../utils/workspaceAccess.js";
 
 function escapeRegex(value) {
     return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -8,6 +9,7 @@ function escapeRegex(value) {
 export const globalSearch = async (req, res) => {
     try {
         const query = req.query.q?.trim() || "";
+        const { workspaceId } = req.query;
 
         if (!query) {
             return res.status(200).json({
@@ -17,16 +19,22 @@ export const globalSearch = async (req, res) => {
         }
 
         const regex = new RegExp(escapeRegex(query), "i");
+        const projectScope = await buildProjectScopeFilter(
+            req.user._id,
+            workspaceId
+        );
+        const accessibleProjects = await Project.find(projectScope).select("_id");
+        const projectIds = accessibleProjects.map((p) => p._id);
 
         const [projects, tasks] = await Promise.all([
             Project.find({
-                owner: req.user._id,
+                _id: { $in: projectIds },
                 $or: [{ name: regex }, { description: regex }],
             })
                 .select("name description status progress")
                 .limit(6),
             Task.find({
-                owner: req.user._id,
+                project: { $in: projectIds },
                 $or: [{ title: regex }, { description: regex }],
             })
                 .populate("project", "name")
@@ -39,7 +47,8 @@ export const globalSearch = async (req, res) => {
             data: { projects, tasks },
         });
     } catch (error) {
-        res.status(500).json({
+        const statusCode = error.status || 500;
+        res.status(statusCode).json({
             success: false,
             message: error.message,
         });

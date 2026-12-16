@@ -51,8 +51,8 @@ function Login() {
 
     return (
         <AuthLayout
-            title="Login"
-            subtitle="Sign in to continue managing your workspace."
+            title="Sign In"
+            subtitle="Continue to your DevFlow workspace."
             footer={
                 <>
                     Don&apos;t have an account?{" "}
@@ -67,13 +67,13 @@ function Login() {
         >
             <form onSubmit={handleSubmit} className="space-y-4">
                 {error && (
-                    <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+                    <div className="rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
                         {error}
                     </div>
                 )}
 
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-text">
+                    <label className="mb-1.5 block text-xs font-medium text-muted">
                         Email
                     </label>
                     <input
@@ -83,12 +83,12 @@ function Login() {
                         value={formData.email}
                         onChange={handleChange}
                         autoComplete="email"
-                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text placeholder:text-muted outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition-all focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/20"
                     />
                 </div>
 
                 <div>
-                    <label className="mb-1.5 block text-sm font-medium text-text">
+                    <label className="mb-1.5 block text-xs font-medium text-muted">
                         Password
                     </label>
                     <input
@@ -98,16 +98,16 @@ function Login() {
                         value={formData.password}
                         onChange={handleChange}
                         autoComplete="current-password"
-                        className="w-full rounded-xl border border-border bg-background px-4 py-3 text-text placeholder:text-muted outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition-all focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/20"
                     />
                 </div>
 
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-xl bg-primary py-3 font-medium text-white transition hover:bg-primaryHover disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full rounded-full bg-primary py-3 text-sm font-medium text-white shadow-glow transition hover:bg-primaryHover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                    {loading ? "Logging in..." : "Login"}
+                    {loading ? "Signing in..." : "Login"}
                 </button>
             </form>
         </AuthLayout>

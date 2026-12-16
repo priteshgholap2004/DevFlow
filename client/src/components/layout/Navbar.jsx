@@ -1,4 +1,13 @@
-import { Menu, Bell, Plus, ChevronDown, LogOut, Search } from "lucide-react";
+import {
+  Menu,
+  Bell,
+  Plus,
+  ChevronDown,
+  LogOut,
+  Search,
+  Sun,
+  Moon,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../ui/Button";
@@ -6,12 +15,14 @@ import Avatar from "../ui/Avatar";
 import GlobalSearchModal from "../common/GlobalSearchModal";
 import { useLayout } from "../../hooks/useLayout";
 import { useAuth } from "../../hooks/useAuth";
+import { useTheme } from "../../hooks/useTheme";
 import { getActivities, markAllActivitiesRead } from "../../api/activityApi";
 import { formatDate } from "../../lib/utils";
 
 function Navbar() {
   const { toggleSidebar, openMobileSidebar } = useLayout();
   const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [profileOpen, setProfileOpen] = useState(false);
@@ -120,73 +131,87 @@ function Navbar() {
         top-0
         z-30
         flex
-        h-[72px]
+        h-16
+        sm:h-[68px]
         items-center
         justify-between
+        gap-2
         border-b
-        border-white/5
-        bg-surface/80
-        backdrop-blur-xl
-        px-4
+        border-border
+        bg-surface/75
+        backdrop-blur-2xl
+        backdrop-saturate-150
+        px-3
         sm:px-6
         lg:px-8
         "
       >
         {/* LEFT */}
-        <div className="flex min-w-0 flex-1 items-center gap-3 lg:gap-5">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
           <button
+            type="button"
             onClick={handleMenuClick}
-            className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-hover"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-hover hover:text-text"
             aria-label="Toggle Sidebar"
           >
-            <Menu size={20} />
+            <Menu size={19} />
           </button>
 
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="hidden h-11 flex-1 max-w-xs md:max-w-md lg:max-w-lg xl:max-w-xl items-center justify-between rounded-2xl border border-border bg-background px-4 text-left transition hover:border-primary/40 sm:flex"
+            className="hidden h-10 flex-1 max-w-xs md:max-w-md lg:max-w-lg items-center justify-between rounded-full border border-border bg-elevated/80 px-4 text-left transition hover:border-primary/40 hover:bg-surface sm:flex"
           >
-            <span className="flex items-center gap-3 text-sm text-muted">
-              <Search size={18} />
-              <span>Search projects and tasks...</span>
+            <span className="flex min-w-0 items-center gap-2.5 text-sm text-muted">
+              <Search size={16} className="shrink-0" />
+              <span className="truncate">Search projects and tasks...</span>
             </span>
 
-            <span className="rounded-md border border-border px-2 py-1 text-xs text-muted">
-              Ctrl + K
+            <span className="ml-2 shrink-0 rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-muted">
+              ⌘K
             </span>
           </button>
         </div>
 
         {/* RIGHT */}
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-card sm:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition hover:bg-hover hover:text-text sm:hidden"
             aria-label="Search"
           >
-            <Search size={19} />
+            <Search size={18} />
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition hover:bg-hover hover:text-text"
+            aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            title={isDark ? "Light Mode" : "Dark Mode"}
+          >
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
           <div ref={notifRef} className="relative">
             <button
               type="button"
               onClick={handleBellClick}
-              className="relative flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-card"
+              className="relative flex h-9 w-9 items-center justify-center rounded-full text-muted transition hover:bg-hover hover:text-text"
               aria-label="Notifications"
             >
-              <Bell size={20} />
+              <Bell size={18} />
 
               {unreadCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-white">
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-border bg-surface shadow-2xl">
+              <div className="fixed left-3 right-3 top-16 mt-1 overflow-hidden rounded-2xl border border-border bg-card/95 shadow-2xl backdrop-blur-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
                 <div className="flex items-center justify-between border-b border-border px-4 py-3">
                   <span className="text-sm font-semibold text-text">
                     Notifications
@@ -231,7 +256,7 @@ function Navbar() {
                       setNotifOpen(false);
                       navigate("/dashboard/activity");
                     }}
-                    className="w-full rounded-lg py-1.5 text-xs font-medium text-primary transition hover:bg-hover"
+                    className="w-full rounded-xl py-1.5 text-xs font-medium text-primary transition hover:bg-primary/10"
                   >
                     View all activity
                   </button>
@@ -242,37 +267,49 @@ function Navbar() {
 
           <Button
             onClick={() => navigate("/dashboard/projects")}
-            className="flex items-center gap-2"
+            className="h-9 px-3 sm:px-4"
           >
-            <Plus size={18} />
-            <span className="hidden sm:inline">Create</span>
+            <Plus size={16} />
+            <span className="hidden sm:inline">New</span>
           </Button>
 
           <div ref={profileRef} className="relative">
             <button
+              type="button"
               onClick={() => setProfileOpen((prev) => !prev)}
-              className="flex items-center gap-2 rounded-xl p-1 transition-colors hover:bg-card"
+              className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-hover"
             >
-              <Avatar name={user?.name || "Guest"} image={user?.avatar} />
+              <Avatar
+                name={user?.name || "Guest"}
+                image={user?.avatar}
+                size="sm"
+              />
 
-              <span className="hidden font-medium lg:block">
+              <span className="hidden text-sm font-medium text-text lg:block">
                 {user?.name}
               </span>
 
-              <ChevronDown size={16} />
+              <ChevronDown size={14} className="hidden text-muted sm:block" />
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-surface p-4 shadow-xl">
-                <p className="font-semibold">{user?.name}</p>
-                <p className="mt-1 text-sm text-muted">{user?.email}</p>
+              <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-border bg-card/95 p-3 shadow-2xl backdrop-blur-2xl">
+                <div className="px-2 py-1">
+                  <p className="truncate text-sm font-semibold text-text">
+                    {user?.name}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-muted">
+                    {user?.email}
+                  </p>
+                </div>
 
-                <hr className="my-3 border-border" />
+                <hr className="my-2 border-border" />
                 <button
+                  type="button"
                   onClick={handleLogout}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-red-400 transition-colors hover:bg-card"
+                  className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm font-medium text-danger transition-colors hover:bg-danger/10"
                 >
-                  <LogOut size={16} />
+                  <LogOut size={15} />
                   Logout
                 </button>
               </div>
