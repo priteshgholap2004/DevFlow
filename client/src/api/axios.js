@@ -11,7 +11,7 @@ api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem("token");
 
-        if (token) {
+        if (token && !["/auth/login", "/auth/register", "/auth/register/resend", "/auth/register/verify", "/auth/password/forgot", "/auth/password/reset", "/health"].includes(config.url)) {
             config.headers.Authorization = `Bearer ${token}`;
         }
 
@@ -23,8 +23,11 @@ api.interceptors.request.use(
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
+        const token = localStorage.getItem("token");
+        if (error.response?.status === 401 && token &&
+            error.config?.headers?.Authorization === `Bearer ${token}`) {
             localStorage.removeItem("token");
+            window.dispatchEvent(new Event("devflow:session-expired"));
         }
 
         return Promise.reject(error);

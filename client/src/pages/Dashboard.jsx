@@ -12,6 +12,7 @@ import { getDashboardSummary } from "../api/dashboardApi";
 import { createProject } from "../api/projectApi";
 import { useAuth } from "../hooks/useAuth";
 import { useWorkspace } from "../hooks/useWorkspace";
+import { canManageProjects } from "../lib/workspacePermissions";
 
 function Dashboard() {
   const { user } = useAuth();
@@ -68,10 +69,13 @@ function Dashboard() {
   };
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="app-page">
       <DashboardHeader
-        name={user?.name || "Emma"}
-        onCreateProject={() => setIsCreateProjectOpen(true)}
+        name={user?.name}
+        workspaceName={activeWorkspace?.name}
+        onCreateProject={canManageProjects(activeWorkspace, user?._id)
+          ? () => setIsCreateProjectOpen(true)
+          : undefined}
       />
 
       {error && (
@@ -82,10 +86,11 @@ function Dashboard() {
 
       <StatsGrid stats={summary?.stats} loading={loading} />
 
-      <section className="grid gap-6 lg:grid-cols-3">
+      <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <ProjectsOverview
             projects={summary?.projectsOverview || []}
+            canCreate={canManageProjects(activeWorkspace, user?._id)}
             loading={loading}
           />
         </div>
@@ -98,7 +103,7 @@ function Dashboard() {
         </div>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-3">
+      <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <TodayTasks
             tasks={summary?.todayTasks || []}
@@ -106,7 +111,7 @@ function Dashboard() {
           />
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-5">
           <RecentActivity
             activities={summary?.recentActivity || []}
             loading={loading}

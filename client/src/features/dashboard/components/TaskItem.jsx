@@ -1,6 +1,6 @@
 import { CalendarDays } from "lucide-react";
 import Avatar from "../../../components/ui/Avatar";
-import { cn, formatDate } from "../../../lib/utils";
+import { cn, formatDueDate } from "../../../lib/utils";
 import {
   PRIORITY_BADGE_STYLES,
   STATUS_BADGE_STYLES,
@@ -16,7 +16,7 @@ function TaskItem({
   assignee,
   isOverdue = false,
 }) {
-  const formattedDue = dueDate ? formatDate(dueDate) : due;
+  const formattedDue = dueDate ? formatDueDate(dueDate) : due;
 
   return (
     <div

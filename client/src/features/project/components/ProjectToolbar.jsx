@@ -7,9 +7,11 @@ function ProjectToolbar({
     onStatusChange,
     sort,
     onSortChange,
+    archive,
+    onArchiveChange,
 }) {
     return (
-        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-card sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5 shadow-card sm:p-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex-1">
                 <SearchBar
                     placeholder="Search projects..."
@@ -18,11 +20,17 @@ function ProjectToolbar({
                 />
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center">
+            <div className="flex flex-wrap items-center gap-2.5">
+                <select className="field w-full sm:w-auto" aria-label="Project archive" value={archive} onChange={(event) => onArchiveChange(event.target.value)}>
+                    <option value="active">Active projects</option>
+                    <option value="archived">Archived projects</option>
+                    <option value="all">All projects</option>
+                </select>
                 <select
+                    aria-label="Project status"
                     value={status}
                     onChange={(e) => onStatusChange(e.target.value)}
-                    className="rounded-full border border-border bg-elevated/80 px-4 py-2 text-xs font-medium text-text outline-none transition focus:border-primary sm:text-sm"
+                    className="field w-full sm:w-auto"
                 >
                     <option value="all">All Status</option>
                     <option value="active">Active</option>
@@ -31,7 +39,8 @@ function ProjectToolbar({
                 </select>
 
                 <select
-                    className="rounded-full border border-border bg-elevated/80 px-4 py-2 text-xs font-medium text-text outline-none transition focus:border-primary sm:text-sm"
+                    className="field w-full sm:w-auto"
+                    aria-label="Sort projects"
                     value={sort}
                     onChange={(e) => onSortChange(e.target.value)}
                 >

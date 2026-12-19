@@ -4,11 +4,10 @@ import Workspace from "../models/Workspace.js";
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
 import Activity from "../models/Activity.js";
-import { syncProjectTaskStats } from "./syncProjectStats.js";
 
 function offsetDays(days) {
     const d = new Date();
-    d.setDate(d.getDate() + days);
+    d.setUTCDate(d.getUTCDate() + days);
     return d;
 }
 
@@ -162,11 +161,6 @@ export async function seedDemoData() {
         await Task.create(t);
     }
 
-    await Promise.all([
-        syncProjectTaskStats(p1._id),
-        syncProjectTaskStats(p2._id),
-        syncProjectTaskStats(p3._id),
-    ]);
 
     await Activity.create({
         user: emma._id,

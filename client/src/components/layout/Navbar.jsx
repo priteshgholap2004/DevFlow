@@ -5,31 +5,37 @@ import {
   ChevronDown,
   LogOut,
   Search,
-  Sun,
-  Moon,
+  PanelLeft,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Button from "../ui/Button";
 import Avatar from "../ui/Avatar";
 import GlobalSearchModal from "../common/GlobalSearchModal";
 import { useLayout } from "../../hooks/useLayout";
 import { useAuth } from "../../hooks/useAuth";
-import { useTheme } from "../../hooks/useTheme";
-import { getActivities, markAllActivitiesRead } from "../../api/activityApi";
+import { useWorkspace } from "../../hooks/useWorkspace";
+import { navigationGroups } from "../../constants/navigation";
+import ThemeToggle from "../ui/ThemeToggle";
+import useNotifications from "../../hooks/useNotifications";
 import { formatDate } from "../../lib/utils";
+import { canManageProjects } from "../../lib/workspacePermissions";
 
 function Navbar() {
-  const { toggleSidebar, openMobileSidebar } = useLayout();
+  const { toggleSidebar, openMobileSidebar, sidebarCollapsed, mobileSidebarOpen } = useLayout();
   const { user, logout } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
+  const { activeWorkspace } = useWorkspace();
+  const { pathname } = useLocation();
+  const section = navigationGroups.flatMap((group) => group.links).find((item) => item.href === pathname);
+  const canCreate = canManageProjects(activeWorkspace, user?._id) &&
+    !["/dashboard", "/dashboard/projects"].includes(pathname);
   const navigate = useNavigate();
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const { inbox, refresh, readAll } = useNotifications(user?._id);
+  const { data: notifications, unreadCount } = inbox;
 
   const profileRef = useRef(null);
   const notifRef = useRef(null);
@@ -39,28 +45,6 @@ function Navbar() {
     setProfileOpen(false);
     navigate("/login", { replace: true });
   };
-
-  useEffect(() => {
-    let ignore = false;
-
-    const loadNotifications = async () => {
-      try {
-        const response = await getActivities({ limit: 6 });
-        if (!ignore) {
-          setNotifications(response.data.data || []);
-          setUnreadCount(response.data.unreadCount || 0);
-        }
-      } catch {
-        // Ignore transient notification fetch failures
-      }
-    };
-
-    loadNotifications();
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -73,6 +57,12 @@ function Navbar() {
     }
 
     function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        if (notifRef.current?.contains(document.activeElement)) notifRef.current.querySelector("button")?.focus();
+        if (profileRef.current?.contains(document.activeElement)) profileRef.current.querySelector("button")?.focus();
+        setNotifOpen(false);
+        setProfileOpen(false);
+      }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setSearchOpen(true);
@@ -88,31 +78,13 @@ function Navbar() {
     };
   }, []);
 
-  const handleBellClick = async () => {
-    const nextOpen = !notifOpen;
-    setNotifOpen(nextOpen);
-
-    if (nextOpen) {
-      try {
-        const response = await getActivities({ limit: 6 });
-        setNotifications(response.data.data || []);
-        setUnreadCount(response.data.unreadCount || 0);
-      } catch {
-        // Ignore
-      }
-    }
+  const handleBellClick = () => {
+    if (!notifOpen) void refresh().catch(() => {});
+    setNotifOpen((previous) => !previous);
   };
 
-  const handleMarkAllRead = async () => {
-    try {
-      await markAllActivitiesRead();
-      setUnreadCount(0);
-      setNotifications((prev) =>
-        prev.map((item) => ({ ...item, isRead: true }))
-      );
-    } catch {
-      // Ignore
-    }
+  const handleMarkAllRead = () => {
+    void readAll().catch(() => {});
   };
 
   const handleMenuClick = () => {
@@ -125,92 +97,48 @@ function Navbar() {
 
   return (
     <>
-      <header
-        className="
-        sticky
-        top-0
-        z-30
-        flex
-        h-16
-        sm:h-[72px]
-        items-center
-        justify-between
-        gap-3
-        border-b
-        border-border
-        bg-card/95
-        backdrop-blur-xl
-        px-4
-        sm:px-6
-        lg:px-8
-        "
-      >
-        {/* LEFT */}
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-4">
-          <button
-            type="button"
-            onClick={handleMenuClick}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted transition-colors hover:bg-hover hover:text-text"
-            aria-label="Toggle Sidebar"
-          >
-            <Menu size={18} />
+      <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-3 sm:px-5 xl:px-8">
+        <div className="flex min-w-0 items-center gap-2">
+          <button type="button" onClick={handleMenuClick} className="icon-button md:hidden" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={mobileSidebarOpen}>
+            <Menu size={20} aria-hidden="true" />
           </button>
-
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            className="hidden h-10 flex-1 max-w-xs md:max-w-md lg:max-w-lg items-center justify-between rounded-xl border border-border bg-background px-3.5 text-left transition hover:border-primary/40 hover:bg-card sm:flex"
-          >
-            <span className="flex min-w-0 items-center gap-2.5 text-sm text-muted">
-              <Search size={16} className="shrink-0" />
-              <span className="truncate">Search projects, tasks, or team...</span>
-            </span>
-
-            <span className="ml-2 shrink-0 rounded-md border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-muted">
-              Ctrl K
-            </span>
+          <button type="button" onClick={handleMenuClick} className="icon-button hidden md:inline-flex" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
+            <PanelLeft size={19} aria-hidden="true" />
           </button>
+          <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-2 text-sm md:flex">
+            <Link className="truncate text-muted hover:text-primary" to="/dashboard">{activeWorkspace?.name || "Workspace"}</Link>
+            <span aria-hidden="true" className="text-muted">/</span>
+            <span aria-current="page" className="truncate font-medium">{section?.title || (pathname.endsWith("/github") ? "GitHub" : pathname.endsWith("/developer") ? "Developer tools" : pathname.startsWith("/dashboard/tasks/") ? "Task details" : "Project details")}</span>
+          </nav>
         </div>
 
-        {/* RIGHT */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-muted transition hover:bg-hover hover:text-text sm:hidden"
-            aria-label="Search"
-          >
-            <Search size={17} />
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search projects and tasks" className="icon-button sm:w-auto sm:gap-2 sm:border sm:border-border sm:px-2.5">
+            <Search size={17} aria-hidden="true" />
+            <span className="hidden text-sm sm:inline">Search</span>
+            <kbd className="hidden rounded border border-border bg-elevated px-1 text-[11px] lg:inline">Ctrl K</kbd>
           </button>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-muted transition hover:bg-hover hover:text-text"
-            aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            title={isDark ? "Light Mode" : "Dark Mode"}
-          >
-            {isDark ? <Sun size={17} /> : <Moon size={17} />}
-          </button>
+          <ThemeToggle />
 
           <div ref={notifRef} className="relative">
             <button
               type="button"
               onClick={handleBellClick}
-              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-muted transition hover:bg-hover hover:text-text"
+              className="icon-button relative"
               aria-label="Notifications"
+              aria-expanded={notifOpen}
             >
               <Bell size={17} />
 
               {unreadCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-dangerAction px-1 text-[10px] font-semibold text-white">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
             </button>
 
             {notifOpen && (
-              <div className="fixed left-3 right-3 top-16 mt-1 overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
+              <div className="fixed left-3 right-3 top-14 mt-1 overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
                 <div className="flex items-center justify-between border-b border-border px-4 py-3">
                   <span className="text-sm font-semibold text-text">
                     Notifications
@@ -229,7 +157,7 @@ function Navbar() {
                 <div className="max-h-72 divide-y divide-border overflow-y-auto">
                   {notifications.length === 0 ? (
                     <p className="px-4 py-6 text-center text-sm text-muted">
-                      No recent notifications.
+                      You’re all caught up.
                     </p>
                   ) : (
                     notifications.map((item) => (
@@ -239,7 +167,10 @@ function Navbar() {
                           item.isRead ? "opacity-75" : "bg-primary/5"
                         }`}
                       >
-                        <p className="text-text">{item.message}</p>
+                        <Link onClick={() => setNotifOpen(false)} className="block text-text hover:underline"
+                          to={item.task ? `/dashboard/tasks/${item.task}` : item.kind === "invitation" ? "/invitations" : "/dashboard/team"}>
+                          {item.message}
+                        </Link>
                         <span className="mt-1 block text-xs text-muted">
                           {formatDate(item.createdAt)}
                         </span>
@@ -264,22 +195,23 @@ function Navbar() {
             )}
           </div>
 
-          <Button
-            onClick={() => navigate("/dashboard/projects?create=true")}
-            className="h-9 px-3 sm:px-4"
-          >
-            <Plus size={16} />
-            <span className="hidden sm:inline">Create Project</span>
-          </Button>
+          {canCreate && (
+            <Button onClick={() => navigate("/dashboard/projects?create=true")} aria-label="Create project" className="px-2.5">
+              <Plus size={16} aria-hidden="true" />
+              <span className="hidden lg:inline">Create project</span>
+            </Button>
+          )}
 
           <div ref={profileRef} className="relative">
             <button
               type="button"
               onClick={() => setProfileOpen((prev) => !prev)}
+              aria-label="Account"
+              aria-expanded={profileOpen}
               className="flex items-center gap-2 rounded-xl border border-border bg-background p-1 pr-2 transition-colors hover:bg-hover"
             >
               <Avatar
-                name={user?.name || "Emma"}
+                name={user?.name}
                 image={user?.avatar}
                 size="sm"
               />
@@ -303,6 +235,7 @@ function Navbar() {
                 </div>
 
                 <hr className="my-2 border-border" />
+                <Link to="/dashboard/settings" onClick={() => setProfileOpen(false)} className="block rounded-lg px-2.5 py-2 text-sm font-medium hover:bg-hover">Settings</Link>
                 <button
                   type="button"
                   onClick={handleLogout}

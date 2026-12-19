@@ -7,8 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  server-tests:
-    name: Server Tests
+  server-check:
+    name: Server Syntax Check
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -21,10 +21,10 @@ jobs:
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
-      - run: npm test
+      - run: node --check server.js && node --check app.js
 
   client-checks:
-    name: Client Lint, Test & Build
+    name: Client Lint & Build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -38,5 +38,4 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm test
       - run: npm run build

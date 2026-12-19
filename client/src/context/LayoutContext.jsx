@@ -3,8 +3,7 @@ import { LayoutContext } from "./layout-context";
 
 export function LayoutProvider({ children }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
-    const saved = localStorage.getItem("sidebarCollapsed");
-    return saved ? JSON.parse(saved) : false;
+    return localStorage.getItem("sidebarCollapsed") === "true";
   });
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);

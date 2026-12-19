@@ -1,7 +1,7 @@
 import { CalendarDays } from "lucide-react";
 import { Link } from "react-router-dom";
 import Avatar from "../../../components/ui/Avatar";
-import { cn, formatDate } from "../../../lib/utils";
+import { cn, formatDueDate } from "../../../lib/utils";
 
 const statusStyles = {
   Active: "bg-success/12 text-success",
@@ -61,7 +61,7 @@ function ProjectItem({
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <div className="flex -space-x-2">
           {teamMembers.length > 0 ? (
             teamMembers.slice(0, 4).map((member) => (
@@ -85,7 +85,7 @@ function ProjectItem({
         {dueDate && (
           <span className="inline-flex items-center gap-1.5 text-xs text-muted tabular-nums">
             <CalendarDays size={13} />
-            <span>{formatDate(dueDate)}</span>
+            <span>{formatDueDate(dueDate)}</span>
           </span>
         )}
       </div>
@@ -94,7 +94,7 @@ function ProjectItem({
 
   if (_id) {
     return (
-      <Link to={`/dashboard/projects/${_id}`} className="block h-full">
+      <Link to={`/dashboard/projects/${_id}`} className="block h-full min-w-0">
         {content}
       </Link>
     );

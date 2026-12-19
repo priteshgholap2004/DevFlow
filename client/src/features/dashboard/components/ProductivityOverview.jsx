@@ -1,3 +1,4 @@
+import TaskVelocityChart from "../../../components/common/TaskVelocityChart";
 import { Link } from "react-router-dom";
 import DashboardPanel from "../../../components/common/DashboardPanel";
 
@@ -33,10 +34,6 @@ function ProductivityOverview({ productivity, loading = false }) {
     (distribution.Review || 0) +
     (distribution.Done || 0);
 
-  const maxVelocity = Math.max(
-    1,
-    ...velocity.map((d) => Math.max(d.created, d.completed))
-  );
 
   return (
     <DashboardPanel
@@ -46,66 +43,14 @@ function ProductivityOverview({ productivity, loading = false }) {
       {loading ? (
         <p className="py-6 text-sm text-muted">Loading productivity metrics...</p>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-3">
-          {/* Weekly Task Completion Chart */}
-          <div className="rounded-2xl border border-border bg-background p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-text">
-                Weekly Task Completion
-              </h3>
-              <span className="text-xs font-medium text-muted">7 days</span>
-            </div>
-
-            <div className="flex h-36 items-end justify-between gap-2 pt-2">
-              {velocity.map((day) => {
-                const createdHeight = Math.round(
-                  (day.created / maxVelocity) * 100
-                );
-                const completedHeight = Math.round(
-                  (day.completed / maxVelocity) * 100
-                );
-
-                return (
-                  <div
-                    key={day.date}
-                    className="flex flex-1 flex-col items-center gap-1.5"
-                  >
-                    <div className="flex h-24 w-full items-end justify-center gap-1">
-                      <div
-                        className="w-2.5 rounded-t bg-primary/40 transition-all"
-                        style={{
-                          height: `${Math.max(createdHeight, day.created > 0 ? 10 : 4)}%`,
-                        }}
-                        title={`Created: ${day.created}`}
-                      />
-                      <div
-                        className="w-2.5 rounded-t bg-success transition-all"
-                        style={{
-                          height: `${Math.max(completedHeight, day.completed > 0 ? 10 : 4)}%`,
-                        }}
-                        title={`Completed: ${day.completed}`}
-                      />
-                    </div>
-                    <span className="text-[11px] text-muted">{day.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-3 flex items-center justify-center gap-4 text-[11px] text-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-sm bg-primary/40" />
-                Created
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-sm bg-success" />
-                Completed
-              </span>
-            </div>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr_1fr]">
+          <div className="min-w-0 rounded-lg border border-border bg-background p-3.5 sm:p-4">
+            <h3 className="mb-3 text-sm font-semibold text-text">Weekly Task Completion</h3>
+            <TaskVelocityChart days={velocity} />
           </div>
 
           {/* Task Status Distribution */}
-          <div className="rounded-2xl border border-border bg-background p-4">
+          <div className="rounded-lg border border-border bg-background p-4">
             <h3 className="mb-3 text-sm font-semibold text-text">
               Task Status Distribution
             </h3>
@@ -138,7 +83,7 @@ function ProductivityOverview({ productivity, loading = false }) {
           </div>
 
           {/* Overall Project Progress */}
-          <div className="flex flex-col justify-between rounded-2xl border border-border bg-background p-4">
+          <div className="flex flex-col justify-between rounded-lg border border-border bg-background p-4">
             <div>
               <h3 className="text-sm font-semibold text-text">
                 Overall Project Progress

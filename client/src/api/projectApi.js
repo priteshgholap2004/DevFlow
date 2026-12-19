@@ -1,8 +1,8 @@
 import api from "./axios";
 
-export const getProjects = (workspaceId) => {
+export const getProjects = (workspaceId, archive = "active") => {
     return api.get("/projects", {
-        params: workspaceId ? { workspaceId } : {},
+        params: { workspaceId, archive },
     });
 };
 
@@ -17,6 +17,9 @@ export const createProject = (projectData) => {
 export const updateProject = (id, projectData) => {
     return api.put(`/projects/${id}`, projectData);
 };
+
+export const setProjectArchive = (id, archived) => api.patch(`/projects/${id}/archive`, { archived });
+export const cloneProjectTemplate = (id, data) => api.post(`/projects/${id}/from-template`, data);
 
 export const deleteProject = (id) => {
     return api.delete(`/projects/${id}`);

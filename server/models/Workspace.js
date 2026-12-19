@@ -32,6 +32,9 @@ const workspaceSchema = new mongoose.Schema(
             default: "",
             trim: true,
         },
+        kind: { type: String, enum: ["personal", "team"] },
+        archivedAt: { type: Date, default: null },
+
         owner: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",

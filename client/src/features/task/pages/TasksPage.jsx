@@ -1,3 +1,4 @@
+import PageHeader from "../../../components/common/PageHeader";
 import { useEffect, useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -5,7 +6,9 @@ import Button from "../../../components/ui/Button";
 import SearchBar from "../../../components/ui/SearchBar";
 import { getProjects } from "../../../api/projectApi";
 import {
+    bulkUpdateTasks,
     createTask,
+    moveTask,
     deleteTask,
     getTasks,
     updateTask,
@@ -20,7 +23,6 @@ import { useWorkspace } from "../../../hooks/useWorkspace";
 function TasksPage() {
     const { activeWorkspace } = useWorkspace();
     const activeWorkspaceId = activeWorkspace?._id;
-    const workspaceMembers = activeWorkspace?.members || [];
     const [tasks, setTasks] = useState([]);
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -30,16 +32,21 @@ function TasksPage() {
     const [statusFilter, setStatusFilter] = useState("all");
     const [priorityFilter, setPriorityFilter] = useState("all");
     const [projectFilter, setProjectFilter] = useState("all");
+    const [assigneeFilter, setAssigneeFilter] = useState("all");
     const [viewMode, setViewMode] = useState("list");
+    const [mine, setMine] = useState(false);
+    const [moving, setMoving] = useState(false);
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [bulkStatus, setBulkStatus] = useState("");
+    const [bulkPriority, setBulkPriority] = useState("");
+    const [bulkResult, setBulkResult] = useState([]);
 
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
     const [taskToDelete, setTaskToDelete] = useState(null);
 
     const refreshTasks = async () => {
-        const response = await getTasks(
-            activeWorkspaceId ? { workspaceId: activeWorkspaceId } : {}
-        );
+        const response = await getTasks({ workspaceId: activeWorkspaceId, mine: mine || undefined });
         setTasks(response.data.data);
         setError("");
     };
@@ -50,11 +57,7 @@ function TasksPage() {
         const loadInitialData = async () => {
             try {
                 const [tasksRes, projectsRes] = await Promise.all([
-                    getTasks(
-                        activeWorkspaceId
-                            ? { workspaceId: activeWorkspaceId }
-                            : {}
-                    ),
+                    getTasks({ workspaceId: activeWorkspaceId, mine: mine || undefined }),
                     getProjects(activeWorkspaceId),
                 ]);
                 if (!ignore) {
@@ -80,7 +83,7 @@ function TasksPage() {
         return () => {
             ignore = true;
         };
-    }, [activeWorkspaceId]);
+    }, [activeWorkspaceId, mine]);
 
     const handleSaveTask = async (taskData, taskId) => {
         if (taskId) {
@@ -91,16 +94,36 @@ function TasksPage() {
         await refreshTasks();
     };
 
-    const handleStatusChange = async (taskId, nextStatus) => {
+    const handleStatusChange = async (taskId, nextStatus, before = null) => {
+        setMoving(true);
         try {
-            await updateTask(taskId, { status: nextStatus });
+            await moveTask(taskId, nextStatus, before);
             await refreshTasks();
         } catch (err) {
-            setError(
-                err.response?.data?.message || "Failed to update task status."
-            );
+            setError(err.response?.data?.message || "Failed to move task. The prior order was kept.");
+        } finally {
+            setMoving(false);
         }
     };
+
+    async function applyBulk(event) {
+        event.preventDefault();
+        setMoving(true);
+        try {
+            const ids = selectedIds.filter((id) => tasks.some((task) => task._id === id));
+            const { data } = await bulkUpdateTasks(ids, {
+                ...(bulkStatus ? { status: bulkStatus } : {}),
+                ...(bulkPriority ? { priority: bulkPriority } : {}),
+            });
+            setBulkResult(data.data);
+            setSelectedIds(data.data.filter((item) => !item.success).map(({ id }) => id));
+            await refreshTasks();
+        } catch (err) {
+            setError(err.response?.data?.message || "Bulk update failed.");
+        } finally {
+            setMoving(false);
+        }
+    }
 
     const handleDeleteConfirm = async () => {
         if (!taskToDelete) return;
@@ -116,6 +139,8 @@ function TasksPage() {
         }
     };
 
+    const assignees = [...new Map(tasks.filter((task) => task.assignee?._id)
+        .map((task) => [task.assignee._id, task.assignee])).values()];
     const filteredTasks = tasks.filter((task) => {
         const query = search.toLowerCase();
         const matchesSearch =
@@ -135,26 +160,24 @@ function TasksPage() {
             matchesSearch &&
             matchesStatus &&
             matchesPriority &&
-            matchesProject
+            matchesProject &&
+            (assigneeFilter === "all" || (task.assignee?._id ?? "unassigned") === assigneeFilter)
         );
     });
 
     return (
-        <div className="mx-auto max-w-7xl space-y-8">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold text-text">Tasks</h1>
-                    <p className="mt-2 text-muted">
-                        Create, prioritize, and track tasks across all your projects.
-                    </p>
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <div className="inline-flex rounded-full border border-border bg-elevated/80 p-1">
+        <div className="app-page">
+            <PageHeader title={mine ? "My Tasks" : "Tasks"} description="Prioritize work, assign tasks, and update status.">
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="secondary" aria-pressed={mine} onClick={() => { setMine(!mine); setSelectedIds([]); setAssigneeFilter("all"); }}>
+                        {mine ? "Show all tasks" : "My Tasks"}
+                    </Button>
+                    <div className="inline-flex rounded-lg border border-border bg-elevated p-1">
                         <button
                             type="button"
                             onClick={() => setViewMode("list")}
-                            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition sm:text-sm ${
+                            aria-pressed={viewMode === "list"}
+                            className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition sm:text-sm ${
                                 viewMode === "list"
                                     ? "bg-surface text-text shadow-sm"
                                     : "text-muted hover:text-text"
@@ -166,7 +189,8 @@ function TasksPage() {
                         <button
                             type="button"
                             onClick={() => setViewMode("board")}
-                            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition sm:text-sm ${
+                            aria-pressed={viewMode === "board"}
+                            className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition sm:text-sm ${
                                 viewMode === "board"
                                     ? "bg-surface text-text shadow-sm"
                                     : "text-muted hover:text-text"
@@ -182,12 +206,12 @@ function TasksPage() {
                             setSelectedTask(null);
                             setIsTaskModalOpen(true);
                         }}
-                        disabled={projects.length === 0}
+                        disabled={projects.length === 0 || Boolean(activeWorkspace?.archivedAt)}
                     >
                         New Task
                     </Button>
                 </div>
-            </div>
+            </PageHeader>
 
             {error && (
                 <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
@@ -196,7 +220,7 @@ function TasksPage() {
             )}
 
             {!loading && projects.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center shadow-card">
+                <div className="rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center shadow-card">
                     <p className="text-base font-medium text-text">
                         Create a project before adding tasks
                     </p>
@@ -205,14 +229,14 @@ function TasksPage() {
                     </p>
                     <Link
                         to="/dashboard/projects"
-                        className="mt-5 inline-flex items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-white shadow-glow transition hover:bg-primaryHover"
+                        className="mt-5 inline-flex items-center justify-center rounded-xl bg-action px-5 py-2.5 text-sm font-medium text-white shadow-glow transition hover:bg-primaryHover"
                     >
                         Go to Projects
                     </Link>
                 </div>
             )}
 
-            <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-card lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-card lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex-1">
                     <SearchBar
                         placeholder="Search tasks..."
@@ -224,9 +248,10 @@ function TasksPage() {
 
                 <div className="flex flex-wrap items-center gap-3">
                     <select
+                        aria-label="Filter by project"
                         value={projectFilter}
                         onChange={(e) => setProjectFilter(e.target.value)}
-                        className="rounded-full border border-border bg-elevated/80 px-4 py-2 text-xs font-medium text-text outline-none transition focus:border-primary sm:text-sm"
+                        className="field w-full sm:w-auto"
                     >
                         <option value="all">All Projects</option>
                         {projects.map((project) => (
@@ -237,9 +262,10 @@ function TasksPage() {
                     </select>
 
                     <select
+                        aria-label="Filter by status"
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
-                        className="rounded-full border border-border bg-elevated/80 px-4 py-2 text-xs font-medium text-text outline-none transition focus:border-primary sm:text-sm"
+                        className="field w-full sm:w-auto"
                     >
                         <option value="all">All Status</option>
                         {TASK_STATUSES.map((statusOption) => (
@@ -250,9 +276,10 @@ function TasksPage() {
                     </select>
 
                     <select
+                        aria-label="Filter by priority"
                         value={priorityFilter}
                         onChange={(e) => setPriorityFilter(e.target.value)}
-                        className="rounded-full border border-border bg-elevated/80 px-4 py-2 text-xs font-medium text-text capitalize outline-none transition focus:border-primary sm:text-sm"
+                        className="field w-full sm:w-auto"
                     >
                         <option value="all">All Priority</option>
                         {TASK_PRIORITIES.map((priorityOption) => (
@@ -265,15 +292,39 @@ function TasksPage() {
                             </option>
                         ))}
                     </select>
+                    <select className="field w-full sm:w-auto" aria-label="Filter by assignee" value={assigneeFilter} onChange={(event) => setAssigneeFilter(event.target.value)}>
+                        <option value="all">All assignees</option>
+                        <option value="unassigned">Unassigned</option>
+                        {assignees.map(({ _id, name }) => <option key={_id} value={_id}>{name}</option>)}
+                    </select>
                 </div>
             </div>
 
+            {viewMode === "list" && !activeWorkspace?.archivedAt && selectedIds.length > 0 && <form onSubmit={applyBulk} className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-3">
+                <span className="text-sm">{selectedIds.length} selected</span>
+                <label className="sr-only" htmlFor="bulk-status">Bulk status</label>
+                <select id="bulk-status" className="field" value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value)}>
+                    <option value="">Keep status</option>{TASK_STATUSES.map((value) => <option key={value}>{value}</option>)}
+                </select>
+                <label className="sr-only" htmlFor="bulk-priority">Bulk priority</label>
+                <select id="bulk-priority" className="field" value={bulkPriority} onChange={(e) => setBulkPriority(e.target.value)}>
+                    <option value="">Keep priority</option>{TASK_PRIORITIES.map((value) => <option key={value}>{value}</option>)}
+                </select>
+                <Button type="submit" disabled={moving || (!bulkStatus && !bulkPriority)}>Apply changes</Button>
+                <Button variant="secondary" onClick={() => setSelectedIds([])}>Clear selection</Button>
+            </form>}
+            {bulkResult.length > 0 && <div role="status" className="rounded-lg border border-border bg-card p-3 text-sm">
+                {bulkResult.filter((entry) => entry.success).length} tasks updated.
+                {bulkResult.filter((entry) => !entry.success).map((entry) => <p key={entry.id} className="text-danger">
+                    {tasks.find((task) => task._id === entry.id)?.title ?? "Task"}: {entry.message}
+                </p>)}
+            </div>}
             {loading ? (
-                <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center text-muted shadow-card">
+                <div className="rounded-xl border border-border bg-card px-6 py-16 text-center text-muted shadow-card">
                     Loading tasks...
                 </div>
             ) : filteredTasks.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center shadow-card">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card px-6 py-16 text-center shadow-card">
                     <h2 className="text-xl font-semibold text-text">
                         No tasks found
                     </h2>
@@ -288,6 +339,7 @@ function TasksPage() {
                             setStatusFilter("all");
                             setPriorityFilter("all");
                             setProjectFilter("all");
+                            setAssigneeFilter("all");
                         }}
                     >
                         Clear Filters
@@ -297,6 +349,9 @@ function TasksPage() {
                 <TaskBoard
                     tasks={filteredTasks}
                     onStatusChange={handleStatusChange}
+                    onMove={handleStatusChange}
+                    moving={moving}
+                    readOnly={Boolean(activeWorkspace?.archivedAt)}
                     onEdit={(task) => {
                         setSelectedTask(task);
                         setIsTaskModalOpen(true);
@@ -309,6 +364,10 @@ function TasksPage() {
                         <TaskRow
                             key={task._id}
                             task={task}
+                            readOnly={Boolean(activeWorkspace?.archivedAt)}
+                            selection={!activeWorkspace?.archivedAt && { checked: selectedIds.includes(task._id), onChange: (event) => setSelectedIds((previous) => event.target.checked
+                                ? (previous.length < 50 ? [...previous, task._id] : previous)
+                                : previous.filter((id) => id !== task._id)) }}
                             onStatusChange={handleStatusChange}
                             onEdit={(item) => {
                                 setSelectedTask(item);
@@ -329,7 +388,6 @@ function TasksPage() {
                 onSaveTask={handleSaveTask}
                 selectedTask={selectedTask}
                 projects={projects}
-                members={workspaceMembers}
             />
 
             <TaskDeleteModal

@@ -19,12 +19,12 @@ function StatCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-card p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 sm:p-6"
+        "min-w-0 rounded-xl border border-border bg-card p-4 shadow-card sm:p-5"
       )}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium text-muted sm:text-sm">
+          <p className="text-xs font-medium leading-4 text-muted sm:text-sm">
             {title}
           </p>
 
@@ -35,7 +35,7 @@ function StatCard({
 
         <div
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl",
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
             iconToneClasses[tone] || iconToneClasses.primary
           )}
         >

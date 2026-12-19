@@ -26,8 +26,8 @@ function Avatar({
         flex
         items-center
         justify-center
-        bg-primary
-        text-white
+        bg-primary/15
+        text-primary
         font-semibold
         shrink-0
       `}

@@ -2,22 +2,17 @@ import { useEffect, useState } from "react";
 import { ThemeContext } from "./theme-context";
 
 export function ThemeProvider({ children }) {
-    const [theme, setTheme] = useState(() => {
-        const saved = localStorage.getItem("theme");
-        if (saved === "dark" || saved === "light") {
-            return saved;
-        }
-        return "light";
-    });
+    const [theme, setTheme] = useState(() =>
+        typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light"
+    );
 
     useEffect(() => {
-        const root = document.documentElement;
-        if (theme === "dark") {
-            root.classList.add("dark");
-        } else {
-            root.classList.remove("dark");
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        try {
+            localStorage.setItem("theme", theme);
+        } catch {
+            // The selected appearance still applies for this page.
         }
-        localStorage.setItem("theme", theme);
     }, [theme]);
 
     const toggleTheme = () => {

@@ -1,11 +1,14 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import api from "../api/axios";
 import { loginUser } from "../api/authApi";
 import { useAuth } from "../hooks/useAuth";
 import AuthLayout from "../layouts/AuthLayout";
 
 function Login() {
     const navigate = useNavigate();
+    const { state } = useLocation();
+    const destination = () => state?.returnTo === "/invitations" || sessionStorage.getItem("workspaceInvitation") ? "/invitations" : "/dashboard";
     const { login } = useAuth();
 
     const [formData, setFormData] = useState({
@@ -14,6 +17,15 @@ function Login() {
     });
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [demoAvailable, setDemoAvailable] = useState(false);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        api.get("/health", { signal: controller.signal })
+            .then(({ data }) => setDemoAvailable(data.demo === true))
+            .catch(() => {});
+        return () => controller.abort();
+    }, []);
 
     const handleChange = (e) => {
         setFormData((prev) => ({
@@ -30,11 +42,11 @@ function Login() {
 
             const response = await loginUser({ email, password });
             login(response.data.data, response.data.token);
-            navigate("/dashboard");
+            navigate(destination());
         } catch (err) {
             if (!err.response) {
                 setError(
-                    "Cannot reach API server at localhost:5000. Make sure the backend server is running."
+                    "Cannot reach the DevFlow server. Check your connection and try again."
                 );
             } else {
                 setError(err.response?.data?.message || "Login failed.");
@@ -67,7 +79,7 @@ function Login() {
                 <>
                     Don&apos;t have an account?{" "}
                     <Link
-                        to="/register"
+                        to="/register" state={state}
                         className="font-medium text-primary hover:underline"
                     >
                         Create one
@@ -77,57 +89,63 @@ function Login() {
         >
             <form onSubmit={handleSubmit} className="space-y-4">
                 {error && (
-                    <div className="rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
+                    <div role="alert" className="rounded-lg border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
                         {error}
                     </div>
                 )}
 
                 <div>
-                    <label className="mb-1.5 block text-xs font-medium text-muted">
+                    <label htmlFor="login-email" className="mb-1.5 block text-sm font-medium text-text">
                         Email
                     </label>
                     <input
+                        id="login-email"
                         type="email"
                         name="email"
                         placeholder="you@example.com"
                         value={formData.email}
                         onChange={handleChange}
                         autoComplete="email"
-                        className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition-all focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/20"
+                        className="field w-full py-2.5"
                     />
                 </div>
 
                 <div>
-                    <label className="mb-1.5 block text-xs font-medium text-muted">
+                    <label htmlFor="login-password" className="mb-1.5 block text-sm font-medium text-text">
                         Password
                     </label>
                     <input
+                        id="login-password"
                         type="password"
                         name="password"
                         placeholder="Enter your password"
                         value={formData.password}
                         onChange={handleChange}
                         autoComplete="current-password"
-                        className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition-all focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/20"
+                        className="field w-full py-2.5"
                     />
                 </div>
+
+                <Link to="/forgot-password" className="inline-block text-sm font-medium text-primary hover:underline">Forgot password?</Link>
 
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-xl bg-primary py-3 text-sm font-medium text-white shadow-glow transition hover:bg-primaryHover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full rounded-lg bg-action py-3 text-sm font-medium text-white shadow-glow transition hover:bg-primaryHover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {loading ? "Signing in..." : "Login"}
                 </button>
 
-                <button
-                    type="button"
-                    onClick={handleDemoLogin}
-                    disabled={loading}
-                    className="w-full rounded-xl border border-border bg-background py-2.5 text-sm font-medium text-text transition hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                    Continue as Emma (Demo)
-                </button>
+                {demoAvailable && (
+                    <button
+                        type="button"
+                        onClick={handleDemoLogin}
+                        disabled={loading}
+                        className="w-full rounded-xl border border-border bg-background py-2.5 text-sm font-medium text-text transition hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        Continue as Emma (Demo)
+                    </button>
+                )}
             </form>
         </AuthLayout>
     );

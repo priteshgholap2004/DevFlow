@@ -2,7 +2,7 @@ import { CalendarDays, FolderKanban, Pencil, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import ActionMenu from "../../../components/ui/ActionMenu";
 import Avatar from "../../../components/ui/Avatar";
-import { cn, formatDate } from "../../../lib/utils";
+import { cn, formatDueDate } from "../../../lib/utils";
 import {
     PRIORITY_BADGE_STYLES,
     STATUS_BADGE_STYLES,
@@ -15,13 +15,19 @@ function TaskRow({
     onEdit,
     onDelete,
     showProject = true,
+    readOnly = false,
+    selection,
 }) {
     const projectName = task.project?.name;
     const projectId = task.project?._id;
     const assignee = task.assignee;
 
     return (
-        <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-card transition-all duration-200 hover:border-primary/30 sm:p-5 md:flex-row md:items-center md:justify-between">
+        <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-card lg:flex-row lg:items-center lg:justify-between">
+            {selection && <label className="inline-flex items-center gap-2 text-sm text-muted">
+                <input type="checkbox" aria-label={`Select ${task.title}`} checked={selection.checked} onChange={selection.onChange} />
+                <span className="sr-only">Select task</span>
+            </label>}
             <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                     <h3
@@ -30,7 +36,7 @@ function TaskRow({
                             task.status === "Done" && "line-through text-muted"
                         )}
                     >
-                        {task.title}
+                        <Link to={`/dashboard/tasks/${task._id}`} className="hover:text-primary hover:underline">{task.title}</Link>
                     </h3>
 
                     <span
@@ -51,6 +57,8 @@ function TaskRow({
                         {task.status}
                     </span>
                 </div>
+
+                {task.labels?.length > 0 && <p className="text-xs text-primary">{task.labels.join(" · ")}</p>}
 
                 {task.description && (
                     <p className="line-clamp-2 text-xs text-muted sm:text-sm">
@@ -82,17 +90,17 @@ function TaskRow({
 
                     <span className="inline-flex items-center gap-1.5 tabular-nums">
                         <CalendarDays size={14} />
-                        <span>Due {formatDate(task.dueDate)}</span>
+                        <span>Due {formatDueDate(task.dueDate)}</span>
                     </span>
                 </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 md:justify-end">
+            {!readOnly && <div className="flex items-center justify-between gap-3 md:justify-end">
                 <select
                     value={task.status}
                     onChange={(e) => onStatusChange(task._id, e.target.value)}
                     aria-label={`Change status for ${task.title}`}
-                    className="rounded-full border border-border bg-elevated/80 px-3.5 py-1.5 text-xs font-medium text-text outline-none transition focus:border-primary"
+                    className="field max-w-full py-1.5"
                 >
                     {TASK_STATUSES.map((statusOption) => (
                         <option key={statusOption} value={statusOption}>
@@ -115,7 +123,7 @@ function TaskRow({
                         },
                     ]}
                 />
-            </div>
+            </div>}
         </div>
     );
 }

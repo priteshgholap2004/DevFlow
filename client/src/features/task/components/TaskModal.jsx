@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getProjectById } from "../../../api/projectApi";
 import Modal from "../../../components/ui/Modal";
 import { TASK_PRIORITIES, TASK_STATUSES } from "../constants/taskOptions";
 
@@ -39,14 +40,24 @@ function TaskModalForm({
     onSaveTask,
     selectedTask,
     projects = [],
-    members = [],
     defaultProjectId = "",
+    creationKind = "task",
 }) {
     const [formData, setFormData] = useState(() =>
         getInitialTaskForm(selectedTask, defaultProjectId, projects)
     );
     const [errors, setErrors] = useState({});
     const [submitting, setSubmitting] = useState(false);
+    const [roster, setRoster] = useState(null);
+    const projectId = formData.project;
+    useEffect(() => {
+        let canceled = false;
+        if (!projectId) return;
+        getProjectById(projectId).then(({ data }) => {
+            if (!canceled) setRoster({ projectId, people: data.data.assignees ?? [] });
+        }).catch(() => { if (!canceled) setRoster({ projectId, people: [] }); });
+        return () => { canceled = true; };
+    }, [projectId]);
 
     const isEditMode = selectedTask !== null;
 
@@ -55,6 +66,7 @@ function TaskModalForm({
         setFormData((prev) => ({
             ...prev,
             [name]: value,
+            ...(name === "project" ? { assignee: "" } : {}),
         }));
         if (errors[name]) {
             setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -92,6 +104,7 @@ function TaskModalForm({
                     title: formData.title.trim(),
                     description: formData.description.trim(),
                     assignee: formData.assignee || null,
+                    ...(creationKind === "bug" ? { kind: "bug" } : {}),
                 },
                 selectedTask?._id
             );
@@ -107,12 +120,15 @@ function TaskModalForm({
     };
 
     return (
-        <Modal open={open} onClose={onClose}>
-            <div className="w-[92vw] max-w-xl rounded-3xl border border-border bg-card shadow-2xl">
+        <Modal open={open} onClose={onClose} label={selectedTask ? "Edit task" : creationKind === "bug" ? "Report bug" : "New task"}>
+            <form
+                className="w-[calc(100vw-2rem)] max-w-xl bg-card"
+                onSubmit={(event) => { event.preventDefault(); void handleSubmit(); }}
+            >
                 <div className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6 sm:py-5">
                     <div>
                         <h2 className="text-lg font-semibold tracking-tight text-text sm:text-xl">
-                            {isEditMode ? "Edit Task" : "Create New Task"}
+                            {isEditMode ? "Edit Task" : creationKind === "bug" ? "Report Bug" : "Create New Task"}
                         </h2>
                         <p className="mt-0.5 text-xs text-muted sm:text-sm">
                             {isEditMode
@@ -133,22 +149,23 @@ function TaskModalForm({
 
                 <div className="space-y-4 p-5 sm:space-y-5 sm:p-6">
                     {errors.submit && (
-                        <div className="rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
+                        <div role="alert" className="rounded-lg border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
                             {errors.submit}
                         </div>
                     )}
 
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-muted">
+                        <label htmlFor="task-task-title" className="mb-1.5 block text-sm font-medium text-text">
                             Task Title
                         </label>
                         <input
+                            id="task-task-title"
                             type="text"
                             name="title"
                             value={formData.title}
                             onChange={handleChange}
                             placeholder="Enter task title"
-                            className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
+                            className="field w-full py-2.5"
                         />
                         {errors.title && (
                             <p className="mt-1.5 text-xs text-danger">
@@ -158,30 +175,32 @@ function TaskModalForm({
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-muted">
+                        <label htmlFor="task-description" className="mb-1.5 block text-sm font-medium text-text">
                             Description
                         </label>
                         <textarea
+                            id="task-description"
                             name="description"
                             value={formData.description}
                             onChange={handleChange}
                             rows="3"
                             placeholder="Add optional details..."
-                            className="w-full resize-none rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
+                            className="field w-full resize-none py-2.5"
                         />
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label className="mb-1.5 block text-xs font-medium text-muted">
+                            <label htmlFor="task-project" className="mb-1.5 block text-sm font-medium text-text">
                                 Project
                             </label>
                             <select
+                                id="task-project"
                                 name="project"
                                 value={formData.project}
                                 onChange={handleChange}
                                 disabled={Boolean(defaultProjectId) && !isEditMode}
-                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:bg-surface disabled:opacity-65"
+                                className="field w-full py-2.5"
                             >
                                 <option value="">Select project</option>
                                 {projects.map((project) => (
@@ -198,19 +217,18 @@ function TaskModalForm({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block text-xs font-medium text-muted">
+                            <label htmlFor="task-assignee" className="mb-1.5 block text-sm font-medium text-text">
                                 Assignee
                             </label>
                             <select
+                                id="task-assignee"
                                 name="assignee"
                                 value={formData.assignee}
                                 onChange={handleChange}
-                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
+                                className="field w-full py-2.5"
                             >
                                 <option value="">Unassigned</option>
-                                {members.map((member) => {
-                                    const memberUser = member.user;
-                                    if (!memberUser) return null;
+                                {(roster?.projectId === projectId ? roster.people : []).map((memberUser) => {
                                     return (
                                         <option
                                             key={memberUser._id}
@@ -226,14 +244,15 @@ function TaskModalForm({
 
                     <div className="grid gap-4 sm:grid-cols-3">
                         <div>
-                            <label className="mb-1.5 block text-xs font-medium text-muted">
+                            <label htmlFor="task-status" className="mb-1.5 block text-sm font-medium text-text">
                                 Status
                             </label>
                             <select
+                                id="task-status"
                                 name="status"
                                 value={formData.status}
                                 onChange={handleChange}
-                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
+                                className="field w-full py-2.5"
                             >
                                 {TASK_STATUSES.map((statusOption) => (
                                     <option key={statusOption} value={statusOption}>
@@ -244,14 +263,15 @@ function TaskModalForm({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block text-xs font-medium text-muted">
+                            <label htmlFor="task-priority" className="mb-1.5 block text-sm font-medium text-text">
                                 Priority
                             </label>
                             <select
+                                id="task-priority"
                                 name="priority"
                                 value={formData.priority}
                                 onChange={handleChange}
-                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text capitalize outline-none transition focus:border-primary focus:bg-surface"
+                                className="field w-full py-2.5"
                             >
                                 {TASK_PRIORITIES.map((priorityOption) => (
                                     <option
@@ -266,15 +286,16 @@ function TaskModalForm({
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block text-xs font-medium text-muted">
+                            <label htmlFor="task-due-date" className="mb-1.5 block text-sm font-medium text-text">
                                 Due Date
                             </label>
                             <input
+                                id="task-due-date"
                                 type="date"
                                 name="dueDate"
                                 value={formData.dueDate}
                                 onChange={handleChange}
-                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-3 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
+                                className="field w-full py-2.5"
                             />
                             {errors.dueDate && (
                                 <p className="mt-1.5 text-xs text-danger">
@@ -285,33 +306,32 @@ function TaskModalForm({
                     </div>
                 </div>
 
-                <div className="flex justify-end gap-3 border-t border-border px-5 py-4 sm:px-6">
+                <div className="flex flex-wrap justify-end gap-3 border-t border-border px-5 py-4 sm:px-6">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-full border border-border bg-surface px-5 py-2.5 text-sm font-medium text-text transition hover:bg-hover"
+                        className="rounded-lg border border-outline bg-surface px-5 py-2.5 text-sm font-medium text-text transition hover:bg-hover"
                     >
                         Cancel
                     </button>
 
                     <button
-                        type="button"
-                        onClick={handleSubmit}
+                        type="submit"
                         disabled={!isFormValid || submitting}
-                        className={`rounded-full px-5 py-2.5 text-sm font-medium text-white shadow-glow transition ${
+                        className={`rounded-lg px-5 py-2.5 text-sm font-medium text-white shadow-glow transition ${
                             isFormValid && !submitting
-                                ? "bg-primary hover:bg-primaryHover"
-                                : "cursor-not-allowed bg-primary/50"
+                                ? "bg-action hover:bg-primaryHover"
+                                : "cursor-not-allowed bg-action/50"
                         }`}
                     >
                         {submitting
                             ? "Saving..."
                             : isEditMode
                               ? "Save Changes"
-                              : "Create Task"}
+                                : creationKind === "bug" ? "Create Bug" : "Create Task"}
                     </button>
                 </div>
-            </div>
+            </form>
         </Modal>
     );
 }

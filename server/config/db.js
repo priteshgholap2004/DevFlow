@@ -1,23 +1,15 @@
 import mongoose from "mongoose";
+import { enableTransactions } from "../utils/writeConsistency.js";
 
-const connectDB = async () => {
-    try {
-        const conn = await mongoose.connect(process.env.MONGODB_URI, {
-            serverSelectionTimeoutMS:
-                process.env.NODE_ENV === "production" ? 10000 : 2500,
-        });
+mongoose.set("bufferCommands", false);
 
-        console.log(`MongoDB Connected: ${conn.connection.host}`);
-        return true;
-    } catch (error) {
-        console.error("MongoDB Connection Failed:", error.message);
-
-        if (process.env.NODE_ENV === "production") {
-            process.exit(1);
-        }
-
-        return false;
+export default async function connectDB(uri, production = false) {
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
+    const hello = await mongoose.connection.db.admin().command({ hello: 1 });
+    if (hello.setName || hello.msg === "isdbgrid") {
+        enableTransactions();
+    } else if (production) {
+        throw new Error("Production requires a MongoDB replica set or sharded cluster.");
     }
-};
-
-export default connectDB;
+    return () => mongoose.connection.readyState === 1;
+}

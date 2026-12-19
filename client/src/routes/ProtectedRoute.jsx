@@ -1,8 +1,11 @@
 import { Navigate, Outlet } from "react-router-dom";
+import SessionRetry from "../components/common/SessionRetry";
 import { useAuth } from "../hooks/useAuth";
 
 function ProtectedRoute() {
-    const { isAuthenticated, loading } = useAuth();
+    const { isAuthenticated, loading, sessionError, retrySession } = useAuth();
+
+    if (sessionError) return <SessionRetry retrySession={retrySession} />;
 
     if (loading) {
         return (

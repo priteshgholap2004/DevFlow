@@ -1,41 +1,45 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { cn } from "../../lib/utils";
 
-function Modal({ open, onClose, children }) {
+export default function Modal({ open, onClose, children, label = "Dialog", placement = "center" }) {
+    const ref = useRef(null);
     useEffect(() => {
-        if (!open) return;
-
-        const handleKeyDown = (e) => {
-            if (e.key === "Escape") {
-                onClose();
-            }
-        };
-
-        document.addEventListener("keydown", handleKeyDown);
-        document.body.style.overflow = "hidden";
-
+        const dialog = ref.current;
+        if (!open || !dialog) return;
+        const trigger = document.activeElement;
+        dialog.showModal();
+        if (placement === "side") {
+            dialog.querySelector("button")?.focus();
+        } else if (dialog.contains(document.activeElement) && dialog.querySelector("[data-dialog-focus]")) {
+            dialog.querySelector("[data-dialog-focus]").focus();
+        }
         return () => {
-            document.removeEventListener("keydown", handleKeyDown);
-            document.body.style.overflow = "";
+            if (dialog.open) dialog.close();
+            if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
         };
-    }, [open, onClose]);
+    }, [open, placement]);
 
     if (!open) return null;
-
     return createPortal(
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-3 backdrop-blur-md sm:p-6"
-            onClick={onClose}
+        <dialog
+            ref={ref}
+            aria-label={label}
+            onCancel={(event) => { event.preventDefault(); onClose(); }}
+            onClick={(event) => {
+                if (event.target === event.currentTarget) onClose();
+            }}
+            className={cn(
+                "overflow-y-auto bg-card text-text shadow-xl",
+                placement === "side"
+                    ? "fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-[min(288px,85vw)] max-w-none border-r border-border"
+                    : "m-auto max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] rounded-xl border border-border"
+            )}
         >
-            <div
-                className="max-h-[92vh] w-full max-w-fit overflow-y-auto rounded-3xl"
-                onClick={(e) => e.stopPropagation()}
-            >
+            <div className={cn("min-w-0 max-w-full", placement === "side" && "flex min-h-full flex-col")}>
                 {children}
             </div>
-        </div>,
+        </dialog>,
         document.body
     );
 }
-
-export default Modal;

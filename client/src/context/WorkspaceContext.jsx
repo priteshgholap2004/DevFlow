@@ -4,8 +4,9 @@ import { useAuth } from "../hooks/useAuth";
 import { WorkspaceContext } from "./workspace-context";
 
 export function WorkspaceProvider({ children }) {
-    const { isAuthenticated } = useAuth();
-    const [workspaces, setWorkspaces] = useState([]);
+    const { user } = useAuth();
+    const userId = user?._id;
+    const [workspaceState, setWorkspaceState] = useState(null);
     const [activeWorkspaceId, setActiveWorkspaceId] = useState(() =>
         localStorage.getItem("activeWorkspaceId")
     );
@@ -14,7 +15,7 @@ export function WorkspaceProvider({ children }) {
     useEffect(() => {
         let ignore = false;
 
-        if (!isAuthenticated) {
+        if (!userId) {
             return;
         }
 
@@ -25,11 +26,11 @@ export function WorkspaceProvider({ children }) {
                 if (ignore) return;
 
                 const list = response.data.data || [];
-                setWorkspaces(list);
+                setWorkspaceState({ userId, list });
 
                 setActiveWorkspaceId((currentId) => {
                     const exists = list.some((w) => w._id === currentId);
-                    const nextId = exists ? currentId : list[0]?._id || null;
+                    const nextId = exists ? currentId : (list.find((workspace) => !workspace.archivedAt) ?? list[0])?._id || null;
                     if (nextId) {
                         localStorage.setItem("activeWorkspaceId", nextId);
                     }
@@ -37,7 +38,7 @@ export function WorkspaceProvider({ children }) {
                 });
             } catch {
                 if (!ignore) {
-                    setWorkspaces([]);
+                    setWorkspaceState({ userId, list: [] });
                 }
             } finally {
                 if (!ignore) {
@@ -51,16 +52,19 @@ export function WorkspaceProvider({ children }) {
         return () => {
             ignore = true;
         };
-    }, [isAuthenticated]);
+    }, [userId]);
 
     const refreshWorkspaces = async () => {
-        if (!isAuthenticated) return;
+        if (!userId) return;
+        const token = localStorage.getItem("token");
         const response = await getWorkspaces();
+        if (token !== localStorage.getItem("token")) return;
         const list = response.data.data || [];
-        setWorkspaces(list);
+        setWorkspaceState({ userId, list });
         if (list.length > 0 && !list.some((w) => w._id === activeWorkspaceId)) {
-            setActiveWorkspaceId(list[0]._id);
-            localStorage.setItem("activeWorkspaceId", list[0]._id);
+            const next = list.find((workspace) => !workspace.archivedAt) ?? list[0];
+            setActiveWorkspaceId(next._id);
+            localStorage.setItem("activeWorkspaceId", next._id);
         }
     };
 
@@ -71,10 +75,10 @@ export function WorkspaceProvider({ children }) {
         }
     };
 
-    const visibleWorkspaces = isAuthenticated ? workspaces : [];
+    const visibleWorkspaces = workspaceState && workspaceState.userId === userId ? workspaceState.list : [];
     const activeWorkspace =
         visibleWorkspaces.find((w) => w._id === activeWorkspaceId) ||
-        visibleWorkspaces[0] ||
+        visibleWorkspaces.find((workspace) => !workspace.archivedAt) || visibleWorkspaces[0] ||
         null;
 
     return (
@@ -82,7 +86,7 @@ export function WorkspaceProvider({ children }) {
             value={{
                 workspaces: visibleWorkspaces,
                 activeWorkspace,
-                loading,
+                loading: Boolean(userId) && (loading || workspaceState?.userId !== userId),
                 selectWorkspace,
                 refreshWorkspaces,
             }}

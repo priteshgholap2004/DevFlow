@@ -1,29 +1,27 @@
+import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
+import Brand from "../components/layout/Brand";
+import ThemeToggle from "../components/ui/ThemeToggle";
 import { useAuth } from "../hooks/useAuth";
 
-function NotFound() {
+export default function NotFound() {
     const { isAuthenticated } = useAuth();
-    const targetPath = isAuthenticated ? "/dashboard" : "/login";
-
+    const path = isAuthenticated ? "/dashboard" : "/";
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center text-text">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-                404 Error
-            </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-                Page Not Found
-            </h1>
-            <p className="mt-3 max-w-md text-sm text-muted">
-                The page you are looking for does not exist or has been moved.
-            </p>
-            <Link
-                to={targetPath}
-                className="mt-6 inline-flex items-center justify-center rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-white shadow-glow transition hover:bg-primaryHover"
-            >
-                {isAuthenticated ? "Back to Dashboard" : "Back to Login"}
-            </Link>
+        <div className="min-h-dvh bg-background text-text">
+            <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+                <Brand to={path} />
+                <ThemeToggle />
+            </header>
+            <main className="mx-auto max-w-lg px-5 py-16 sm:py-24">
+                <p className="text-sm font-semibold text-primary">404</p>
+                <h1 className="mt-2 text-3xl font-semibold tracking-tight">Page not found</h1>
+                <p className="mt-2 text-sm text-muted">Check the address or return to DevFlow.</p>
+                <Link to={path} className="mt-6 inline-flex items-center gap-2 rounded-lg bg-action px-4 py-2.5 text-sm font-semibold text-white hover:bg-primaryHover">
+                    <ArrowLeft size={16} aria-hidden="true" />
+                    {isAuthenticated ? "Back to Dashboard" : "Back to home"}
+                </Link>
+            </main>
         </div>
     );
 }
-
-export default NotFound;

@@ -1,22 +1,27 @@
+import PageHeader from "../components/common/PageHeader";
+import { GitHubAccountPanel } from "../features/github/GitHubAccount";
 import { useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import DashboardPanel from "../components/common/DashboardPanel";
+import AccountEmailPanel from "../components/common/AccountEmailPanel";
+import DeleteAccountPanel from "../components/common/DeleteAccountPanel";
 import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
-import { updatePassword, updateProfile } from "../api/authApi";
+import { updatePassword, updateProfile, uploadAvatar } from "../api/authApi";
 import { useAuth } from "../hooks/useAuth";
+import { encodeAvatar } from "../lib/avatarUpload";
 import { useTheme } from "../hooks/useTheme";
 
 function Settings() {
-    const { user, updateUser } = useAuth();
+    const { user, updateUser, login } = useAuth();
     const { theme, setTheme } = useTheme();
 
     const [profileForm, setProfileForm] = useState({
         name: user?.name || "",
-        email: user?.email || "",
-        avatar: user?.avatar || "",
+        avatar: user?.avatar?.startsWith("data:") ? "" : user?.avatar || "",
     });
     const [profileSaving, setProfileSaving] = useState(false);
+    const [avatarPending, setAvatarPending] = useState(false);
     const [profileFeedback, setProfileFeedback] = useState({
         type: "",
         text: "",
@@ -35,10 +40,10 @@ function Settings() {
 
     const handleProfileSubmit = async (e) => {
         e.preventDefault();
-        if (!profileForm.name.trim() || !profileForm.email.trim()) {
+        if (!profileForm.name.trim()) {
             setProfileFeedback({
                 type: "error",
-                text: "Name and email are required.",
+                text: "Name is required.",
             });
             return;
         }
@@ -48,8 +53,7 @@ function Settings() {
             setProfileFeedback({ type: "", text: "" });
             const response = await updateProfile({
                 name: profileForm.name.trim(),
-                email: profileForm.email.trim(),
-                avatar: profileForm.avatar.trim(),
+                ...(profileForm.avatar.trim() || !user?.avatar?.startsWith("data:") ? { avatar: profileForm.avatar.trim() } : {}),
             });
             updateUser(response.data.data);
             setProfileFeedback({
@@ -67,6 +71,21 @@ function Settings() {
             setProfileSaving(false);
         }
     };
+
+    async function changeAvatar(file, remove = false) {
+        setAvatarPending(true);
+        setProfileFeedback({ type: "", text: "" });
+        try {
+            const response = remove ? await updateProfile({ avatar: "" }) : await uploadAvatar(await encodeAvatar(file));
+            updateUser(response.data.data);
+            setProfileForm((previous) => ({ ...previous, avatar: "" }));
+            setProfileFeedback({ type: "success", text: remove ? "Avatar removed." : "Avatar updated." });
+        } catch (err) {
+            setProfileFeedback({ type: "error", text: err.response?.data?.message || err.message || "Avatar update failed." });
+        } finally {
+            setAvatarPending(false);
+        }
+    }
 
     const handlePasswordSubmit = async (e) => {
         e.preventDefault();
@@ -99,6 +118,7 @@ function Settings() {
                 currentPassword: passwordForm.currentPassword,
                 newPassword: passwordForm.newPassword,
             });
+            login(response.data.data, response.data.token);
             setPasswordForm({
                 currentPassword: "",
                 newPassword: "",
@@ -106,7 +126,7 @@ function Settings() {
             });
             setPasswordFeedback({
                 type: "success",
-                text: response.data.message || "Password updated.",
+                text: "Password updated. Other sessions have been signed out.",
             });
         } catch (err) {
             setPasswordFeedback({
@@ -121,25 +141,19 @@ function Settings() {
     };
 
     return (
-        <div className="mx-auto max-w-4xl space-y-6 sm:space-y-8">
-            <div>
-                <h1 className="text-2xl font-bold tracking-tight text-text sm:text-3xl">
-                    Settings
-                </h1>
-                <p className="mt-1.5 text-sm text-muted">
-                    Customize appearance, profile details, and account security.
-                </p>
-            </div>
+        <div className="app-page">
+            <PageHeader title="Settings" description="Manage your appearance, profile, and password." />
 
             <DashboardPanel
                 title="Appearance"
-                description="Choose between crisp Apple Light and Dark themes."
+                description="Your theme preference is saved on this device."
             >
-                <div className="inline-flex rounded-full border border-border bg-elevated/80 p-1">
+                <div className="inline-flex rounded-lg border border-border bg-elevated p-1">
                     <button
                         type="button"
                         onClick={() => setTheme("light")}
-                        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm ${
+                        aria-pressed={theme === "light"}
+                        className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-medium transition sm:text-sm ${
                             theme === "light"
                                 ? "bg-surface text-text shadow-sm"
                                 : "text-muted hover:text-text"
@@ -151,7 +165,8 @@ function Settings() {
                     <button
                         type="button"
                         onClick={() => setTheme("dark")}
-                        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition sm:text-sm ${
+                        aria-pressed={theme === "dark"}
+                        className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-medium transition sm:text-sm ${
                             theme === "dark"
                                 ? "bg-surface text-text shadow-sm"
                                 : "text-muted hover:text-text"
@@ -171,7 +186,7 @@ function Settings() {
                     <div className="flex items-center gap-4">
                         <Avatar
                             name={profileForm.name || user?.name || "User"}
-                            image={profileForm.avatar}
+                            image={profileForm.avatar || user?.avatar}
                             size="lg"
                         />
                         <div className="min-w-0">
@@ -179,7 +194,7 @@ function Settings() {
                                 {profileForm.name || user?.name}
                             </p>
                             <p className="truncate text-xs text-muted">
-                                {profileForm.email || user?.email}
+                                {user?.email}
                             </p>
                         </div>
                     </div>
@@ -196,12 +211,12 @@ function Settings() {
                         </div>
                     )}
 
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <div>
-                            <label className="mb-1.5 block text-xs font-medium text-muted">
+                    <div>
+                        <label htmlFor="settings-full-name" className="mb-1.5 block text-sm font-medium text-text">
                                 Full Name
                             </label>
                             <input
+                                id="settings-full-name"
                                 type="text"
                                 value={profileForm.name}
                                 onChange={(e) =>
@@ -210,33 +225,17 @@ function Settings() {
                                         name: e.target.value,
                                     }))
                                 }
-                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
+                                className="field w-full py-2.5"
                             />
                         </div>
 
-                        <div>
-                            <label className="mb-1.5 block text-xs font-medium text-muted">
-                                Email
-                            </label>
-                            <input
-                                type="email"
-                                value={profileForm.email}
-                                onChange={(e) =>
-                                    setProfileForm((prev) => ({
-                                        ...prev,
-                                        email: e.target.value,
-                                    }))
-                                }
-                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
-                            />
-                        </div>
-                    </div>
 
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-muted">
+                        <label htmlFor="settings-avatar-url-optional" className="mb-1.5 block text-sm font-medium text-text">
                             Avatar URL (Optional)
                         </label>
                         <input
+                            id="settings-avatar-url-optional"
                             type="url"
                             value={profileForm.avatar}
                             onChange={(e) =>
@@ -246,17 +245,31 @@ function Settings() {
                                 }))
                             }
                             placeholder="https://example.com/avatar.png"
-                            className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
+                            className="field w-full py-2.5"
                         />
                     </div>
 
+                    <div className="space-y-2">
+                        <label htmlFor="settings-avatar-file" className="block text-sm font-medium">Upload an avatar</label>
+                        <input id="settings-avatar-file" type="file" accept="image/png,image/jpeg,image/webp"
+                            className="field w-full max-w-full" disabled={avatarPending || profileSaving}
+                            onChange={(event) => {
+                                const file = event.target.files[0];
+                                event.target.value = "";
+                                if (file) void changeAvatar(file);
+                            }} />
+                        {user?.avatar && <Button variant="secondary" disabled={avatarPending || profileSaving} onClick={() => changeAvatar(null, true)}>Remove avatar</Button>}
+                    </div>
+
                     <div className="flex justify-end">
-                        <Button type="submit" disabled={profileSaving}>
+                        <Button type="submit" disabled={profileSaving || avatarPending}>
                             {profileSaving ? "Saving..." : "Save Profile"}
                         </Button>
                     </div>
                 </form>
             </DashboardPanel>
+
+            <AccountEmailPanel />
 
             <DashboardPanel
                 title="Security & Password"
@@ -276,10 +289,11 @@ function Settings() {
                     )}
 
                     <div>
-                        <label className="mb-1.5 block text-xs font-medium text-muted">
+                        <label htmlFor="settings-current-password" className="mb-1.5 block text-sm font-medium text-text">
                             Current Password
                         </label>
                         <input
+                            id="settings-current-password"
                             type="password"
                             value={passwordForm.currentPassword}
                             onChange={(e) =>
@@ -288,16 +302,17 @@ function Settings() {
                                     currentPassword: e.target.value,
                                 }))
                             }
-                            className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
+                            className="field w-full py-2.5"
                         />
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label className="mb-1.5 block text-xs font-medium text-muted">
+                            <label htmlFor="settings-new-password" className="mb-1.5 block text-sm font-medium text-text">
                                 New Password
                             </label>
                             <input
+                                id="settings-new-password"
                                 type="password"
                                 value={passwordForm.newPassword}
                                 onChange={(e) =>
@@ -307,15 +322,16 @@ function Settings() {
                                     }))
                                 }
                                 placeholder="Minimum 6 characters"
-                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text placeholder:text-muted outline-none transition focus:border-primary focus:bg-surface"
+                                className="field w-full py-2.5"
                             />
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block text-xs font-medium text-muted">
+                            <label htmlFor="settings-confirm-new-password" className="mb-1.5 block text-sm font-medium text-text">
                                 Confirm New Password
                             </label>
                             <input
+                                id="settings-confirm-new-password"
                                 type="password"
                                 value={passwordForm.confirmPassword}
                                 onChange={(e) =>
@@ -324,7 +340,7 @@ function Settings() {
                                         confirmPassword: e.target.value,
                                     }))
                                 }
-                                className="w-full rounded-xl border border-border bg-elevated/80 px-4 py-2.5 text-sm text-text outline-none transition focus:border-primary focus:bg-surface"
+                                className="field w-full py-2.5"
                             />
                         </div>
                     </div>
@@ -336,6 +352,9 @@ function Settings() {
                     </div>
                 </form>
             </DashboardPanel>
+
+            <GitHubAccountPanel />
+            <DeleteAccountPanel />
         </div>
     );
 }

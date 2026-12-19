@@ -1,61 +1,36 @@
 import { NavLink } from "react-router-dom";
-import { sidebarLinks } from "../../constants/navigation";
-import { useLayout } from "../../hooks/useLayout";
+import { navigationGroups } from "../../constants/navigation";
 import { cn } from "../../lib/utils";
 
-function SidebarNav() {
-  const { sidebarCollapsed, closeMobileSidebar } = useLayout();
-
-  return (
-    <nav className="flex-1 overflow-y-auto px-3 py-5">
-      {!sidebarCollapsed && (
-        <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
-          Main Menu
-        </p>
-      )}
-
-      <ul className="space-y-1.5">
-        {sidebarLinks.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <li key={item.title}>
-              <NavLink
-                to={item.href}
-                end={item.href === "/dashboard"}
-                onClick={closeMobileSidebar}
-                className={({ isActive }) =>
-                  cn(
-                    "flex h-11 items-center rounded-xl text-sm font-medium transition-all duration-150",
-                    sidebarCollapsed
-                      ? "justify-center px-0"
-                      : "gap-3 px-3.5",
-                    isActive
-                      ? "bg-primary text-white shadow-glow"
-                      : "text-[#9EA2BE] hover:bg-white/10 hover:text-white"
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon
-                      size={18}
-                      className={cn(
-                        "shrink-0 transition-colors duration-150",
-                        isActive ? "text-white" : "text-[#9EA2BE]"
-                      )}
-                    />
-
-                    {!sidebarCollapsed && <span>{item.title}</span>}
-                  </>
-                )}
-              </NavLink>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+export default function SidebarNav({ compact = false, onNavigate }) {
+    return (
+        <nav aria-label="Workspace navigation" className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+            {navigationGroups.map(({ label, links }) => (
+                <div key={label}>
+                    {!compact && <p className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</p>}
+                    <ul className="space-y-0.5">
+                        {links.map(({ title, icon: Icon, href }) => (
+                            <li key={href}>
+                                <NavLink
+                                    to={href}
+                                    end={href === "/dashboard"}
+                                    onClick={onNavigate}
+                                    aria-label={title}
+                                    title={compact ? title : undefined}
+                                    className={({ isActive }) => cn(
+                                        "flex h-10 items-center gap-2.5 rounded-lg text-sm font-medium",
+                                        compact ? "justify-center" : "px-2.5",
+                                        isActive ? "bg-primary/10 font-semibold text-primary" : "text-muted hover:bg-elevated hover:text-text",
+                                    )}
+                                >
+                                    <Icon size={17} className="shrink-0" aria-hidden="true" />
+                                    {!compact && title}
+                                </NavLink>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ))}
+        </nav>
+    );
 }
-
-export default SidebarNav;

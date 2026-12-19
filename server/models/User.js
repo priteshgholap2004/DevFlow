@@ -21,6 +21,15 @@ const userSchema = new mongoose.Schema(
             minlength: 6,
         },
 
+        emailVerifiedAt: { type: Date, default: null },
+        sessionVersion: { type: Number, min: 0, default: 0 },
+        deletedAt: { type: Date, default: null },
+
+        calendar: {
+            timeZone: { type: String, default: "UTC" },
+            reminderDays: { type: Number, enum: [-1, 0, 1, 3], default: -1 },
+        },
+
         avatar: {
             type: String,
             default: "",

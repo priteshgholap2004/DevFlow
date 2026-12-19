@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import DashboardPanel from "../../../components/common/DashboardPanel";
 import ProjectItem from "./ProjectItem";
 
-function ProjectsOverview({ projects = [], loading = false }) {
+function ProjectsOverview({ projects = [], loading = false, canCreate = true }) {
   return (
     <DashboardPanel
       title="My Projects"
@@ -13,16 +13,16 @@ function ProjectsOverview({ projects = [], loading = false }) {
       ) : projects.length === 0 ? (
         <div className="py-6 text-center">
           <p className="text-sm text-muted">No projects created yet.</p>
-          <Link
+          {canCreate && <Link
             to="/dashboard/projects?create=true"
             className="mt-3 inline-block text-sm font-medium text-primary hover:underline"
           >
             Create your first project
-          </Link>
+          </Link>}
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {projects.map((project) => (
               <ProjectItem key={project._id} {...project} />
             ))}

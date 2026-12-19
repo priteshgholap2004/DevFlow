@@ -3,8 +3,8 @@ import Modal from "../../../components/ui/Modal";
 
 function TaskDeleteModal({ open, task, onClose, onConfirm }) {
     return (
-        <Modal open={open} onClose={onClose}>
-            <div className="w-[92vw] max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl">
+        <Modal open={open} onClose={onClose} label="Delete task">
+            <div className="w-[calc(100vw-2rem)] max-w-md bg-card p-5 sm:p-6">
                 <h2 className="text-xl font-semibold text-text">Delete Task</h2>
 
                 <p className="mt-4 text-sm text-muted">

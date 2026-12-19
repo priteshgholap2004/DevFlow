@@ -1,63 +1,99 @@
+@config "../tailwind.config.js";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --color-sidebar: 23 23 45;         /* #17172D */
-  --color-background: 247 248 252;   /* #F7F8FC */
-  --color-surface: 255 255 255;      /* #FFFFFF */
-  --color-card: 255 255 255;         /* #FFFFFF */
-  --color-elevated: 247 248 252;     /* #F7F8FC */
-  --color-hover: 238 240 247;
-  --color-border: 232 233 240;       /* #E8E9F0 */
-
-  --color-primary: 112 71 232;       /* #7047E8 */
-  --color-primary-hover: 96 53 214;  /* #6035D6 */
-
-  --color-text: 25 26 46;            /* #191A2E */
-  --color-muted: 119 123 145;        /* #777B91 */
-
-  --color-success: 34 196 119;       /* #22C477 */
-  --color-warning: 244 183 64;       /* #F4B740 */
-  --color-danger: 241 91 112;        /* #F15B70 */
-  --color-info: 57 149 245;          /* #3995F5 */
-
-  --shadow-card: 0 1px 3px rgba(25, 26, 46, 0.04), 0 6px 20px rgba(25, 26, 46, 0.03);
-  --shadow-glow: 0 4px 14px rgba(112, 71, 232, 0.25);
+  color-scheme: light;
+  --color-sidebar: 255 255 255;
+  --color-background: 248 250 252;
+  --color-surface: 255 255 255;
+  --color-card: 255 255 255;
+  --color-elevated: 241 245 249;
+  --color-hover: 226 232 240;
+  --color-border: 226 232 240;
+  --color-outline: 124 137 157;
+  --color-primary: 79 70 229;
+  --color-action: 67 56 202;
+  --color-primary-hover: 55 48 163;
+  --color-text: 15 23 42;
+  --color-muted: 71 85 105;
+  --color-success: 22 101 52;
+  --color-warning: 146 64 14;
+  --color-danger: 185 28 28;
+  --color-danger-action: 185 28 28;
+  --color-info: 29 78 216;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-glow: 0 1px 2px rgb(49 46 129 / 0.15);
 }
 
 .dark {
-  --color-sidebar: 23 23 45;
-  --color-background: 15 16 32;
-  --color-surface: 25 26 46;
-  --color-card: 25 26 46;
-  --color-elevated: 34 36 62;
-  --color-hover: 42 44 74;
-  --color-border: 46 49 82;
-
-  --color-primary: 112 71 232;
-  --color-primary-hover: 96 53 214;
-
-  --color-text: 247 248 252;
-  --color-muted: 158 162 184;
-
-  --color-success: 34 196 119;
-  --color-warning: 244 183 64;
-  --color-danger: 241 91 112;
-  --color-info: 57 149 245;
-
-  --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.35);
-  --shadow-glow: 0 4px 18px rgba(112, 71, 232, 0.32);
+  color-scheme: dark;
+  --color-sidebar: 17 24 39;
+  --color-background: 11 17 32;
+  --color-surface: 17 24 39;
+  --color-card: 17 24 39;
+  --color-elevated: 30 41 59;
+  --color-hover: 38 51 72;
+  --color-border: 51 65 85;
+  --color-outline: 100 116 139;
+  --color-primary: 165 180 252;
+  --color-action: 67 56 202;
+  --color-primary-hover: 79 70 229;
+  --color-text: 241 245 249;
+  --color-muted: 148 163 184;
+  --color-success: 134 239 172;
+  --color-warning: 252 211 77;
+  --color-danger: 252 165 165;
+  --color-danger-action: 185 28 28;
+  --color-info: 147 197 253;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.18);
+  --shadow-glow: 0 1px 2px rgb(0 0 0 / 0.22);
 }
 
 body {
-  background-color: rgb(var(--color-background));
+  margin: 0;
+  background: rgb(var(--color-background));
   color: rgb(var(--color-text));
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: anywhere;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+@layer base {
+  :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid rgb(var(--color-primary));
+    outline-offset: 3px;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .app-page {
+    @apply mx-auto w-full max-w-[1320px] min-w-0 space-y-6;
+  }
+
+  .field {
+    @apply min-w-0 rounded-lg border border-outline bg-surface px-3 py-2 text-sm text-text placeholder:text-muted;
+  }
+
+  .icon-button {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-hover hover:text-text;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(2 6 23 / 0.58);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

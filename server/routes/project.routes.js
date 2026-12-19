@@ -6,6 +6,8 @@ import {
     getProjectById,
     updateProject,
     deleteProject,
+    setProjectArchive,
+    cloneProjectTemplate,
 } from "../controllers/project.controller.js";
 import { getTasksByProject } from "../controllers/task.controller.js";
 
@@ -23,5 +25,7 @@ router
     .delete(protect, deleteProject);
 
 router.get("/:id/tasks", protect, getTasksByProject);
+router.patch("/:id/archive", protect, setProjectArchive);
+router.post("/:id/from-template", protect, cloneProjectTemplate);
 
 export default router;

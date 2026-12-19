@@ -1,52 +1,21 @@
-import { Moon, Sun } from "lucide-react";
-import { useTheme } from "../hooks/useTheme";
+import Brand from "../components/layout/Brand";
+import ThemeToggle from "../components/ui/ThemeToggle";
 
-function AuthLayout({ title, subtitle, children, footer }) {
-    const { isDark, toggleTheme } = useTheme();
-
+export default function AuthLayout({ title, subtitle, children, footer }) {
     return (
-        <div className="relative flex min-h-screen items-center justify-center bg-background px-4 py-10">
-            <button
-                type="button"
-                onClick={toggleTheme}
-                className="fixed right-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-muted shadow-card transition hover:text-text"
-                aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            >
-                {isDark ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
-
-            <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8">
-                <div className="space-y-2 text-center sm:text-left">
-                    <div className="inline-flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-sm font-bold text-white shadow-glow">
-                            ◈
-                        </div>
-                        <span className="text-sm font-bold tracking-tight text-primary">
-                            DevFlow
-                        </span>
-                    </div>
-
-                    <h1 className="pt-1 text-2xl font-bold tracking-tight text-text sm:text-3xl">
-                        {title}
-                    </h1>
-
-                    {subtitle && (
-                        <p className="text-sm text-muted">
-                            {subtitle}
-                        </p>
-                    )}
+        <div className="min-h-dvh bg-background">
+            <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+                <Brand />
+                <ThemeToggle />
+            </header>
+            <main className="mx-auto flex w-full max-w-[29rem] flex-col px-4 py-8 sm:px-6 sm:py-14">
+                <div className="rounded-xl border border-border bg-card p-5 shadow-card sm:p-8">
+                    <h1 className="text-[1.75rem] font-semibold tracking-tight text-text">{title}</h1>
+                    {subtitle && <p className="mt-1.5 text-sm leading-6 text-muted">{subtitle}</p>}
+                    <div className="mt-6">{children}</div>
+                    {footer && <div className="mt-6 border-t border-border pt-4 text-sm text-muted">{footer}</div>}
                 </div>
-
-                {children}
-
-                {footer && (
-                    <div className="border-t border-border pt-4 text-center text-sm text-muted">
-                        {footer}
-                    </div>
-                )}
-            </div>
+            </main>
         </div>
     );
 }
-
-export default AuthLayout;

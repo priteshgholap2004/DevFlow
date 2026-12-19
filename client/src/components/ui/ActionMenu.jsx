@@ -20,7 +20,13 @@ function ActionMenu({ items = [] }) {
     }, [open]);
 
     return (
-        <div ref={menuRef} className="relative">
+        <div ref={menuRef} className="relative" onKeyDown={(event) => {
+            if (event.key === "Escape" && open) {
+                event.stopPropagation();
+                setOpen(false);
+                menuRef.current?.querySelector("button")?.focus();
+            }
+        }}>
             <button
                 type="button"
                 onClick={() => setOpen((prev) => !prev)}
@@ -31,6 +37,7 @@ function ActionMenu({ items = [] }) {
                     hover:bg-hover
                 "
                 aria-label="Actions"
+                aria-expanded={open}
             >
                 <MoreVertical size={18} />
             </button>
@@ -56,8 +63,9 @@ function ActionMenu({ items = [] }) {
                             key={item.label}
                             type="button"
                             onClick={() => {
-                                item.onClick();
+                                menuRef.current?.querySelector("button")?.focus();
                                 setOpen(false);
+                                item.onClick();
                             }}
                             className="
                                 flex

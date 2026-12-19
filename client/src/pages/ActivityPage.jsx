@@ -1,3 +1,4 @@
+import PageHeader from "../components/common/PageHeader";
 import { useEffect, useState } from "react";
 import {
     CheckCheck,
@@ -5,6 +6,10 @@ import {
     FolderKanban,
     Layers,
     Users,
+    Code,
+    FileText,
+    Flag,
+    Tag,
 } from "lucide-react";
 import Button from "../components/ui/Button";
 import DashboardPanel from "../components/common/DashboardPanel";
@@ -17,6 +22,11 @@ const FILTERS = [
     { key: "task", label: "Tasks" },
     { key: "workspace", label: "Workspaces" },
     { key: "member", label: "Members" },
+    { key: "sprint", label: "Sprints" },
+    { key: "document", label: "Documentation" },
+    { key: "snippet", label: "Snippets" },
+    { key: "release", label: "Releases" },
+    { key: "github", label: "GitHub" },
 ];
 
 const ENTITY_ICONS = {
@@ -24,6 +34,11 @@ const ENTITY_ICONS = {
     task: CheckSquare,
     workspace: Layers,
     member: Users,
+    sprint: Flag,
+    document: FileText,
+    snippet: Code,
+    release: Tag,
+    github: Code,
 };
 
 function ActivityPage() {
@@ -112,22 +127,15 @@ function ActivityPage() {
     };
 
     return (
-        <div className="mx-auto max-w-5xl space-y-8">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold text-text">Activity</h1>
-                    <p className="mt-2 text-muted">
-                        Audit stream of project, task, and workspace events.
-                    </p>
-                </div>
-
+        <div className="app-page">
+            <PageHeader title="Activity" description="Recent changes across projects, tasks, and workspaces.">
                 {unreadCount > 0 && (
                     <Button variant="secondary" onClick={handleMarkAllRead}>
                         <CheckCheck size={17} />
                         Mark all read ({unreadCount})
                     </Button>
                 )}
-            </div>
+            </PageHeader>
 
             {error && (
                 <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
@@ -135,13 +143,14 @@ function ActivityPage() {
                 </div>
             )}
 
-            <div className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-elevated/70 p-1">
+            <div className="inline-flex flex-wrap gap-1.5 rounded-xl border border-border bg-elevated/70 p-1">
                 {FILTERS.map((item) => (
                     <button
                         key={item.key}
                         type="button"
                         onClick={() => setFilter(item.key)}
-                        className={`rounded-full px-4 py-1.5 text-xs font-medium transition sm:text-sm ${
+                        aria-pressed={filter === item.key}
+                        className={`rounded-md px-3 py-1.5 text-xs font-medium transition sm:text-sm ${
                             filter === item.key
                                 ? "bg-surface text-text shadow-sm"
                                 : "text-muted hover:text-text"

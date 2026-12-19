@@ -1,13 +1,13 @@
 import { AlertCircle, CalendarClock } from "lucide-react";
 import { Link } from "react-router-dom";
 import DashboardPanel from "../../../components/common/DashboardPanel";
-import { cn, formatDate } from "../../../lib/utils";
+import { cn, formatDueDate } from "../../../lib/utils";
 
 function UpcomingDeadlines({ deadlines = [], loading = false }) {
   return (
     <DashboardPanel
       title="Upcoming Deadlines"
-      description="Stay ahead of due dates and overdue tasks."
+      description="Pending tasks due in the next 7 days."
     >
       {loading ? (
         <p className="py-6 text-sm text-muted">Loading deadlines...</p>
@@ -49,7 +49,7 @@ function UpcomingDeadlines({ deadlines = [], loading = false }) {
                 </div>
 
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-text">
+                  <p className="text-sm font-medium text-text">
                     {item.title}
                   </p>
                   <p className="truncate text-xs text-muted">
@@ -59,17 +59,13 @@ function UpcomingDeadlines({ deadlines = [], loading = false }) {
               </div>
 
               <div className="shrink-0 text-right">
-                {item.isOverdue ? (
+                {item.isOverdue && (
                   <span className="inline-block rounded-full bg-danger/15 px-2.5 py-0.5 text-[11px] font-semibold text-danger">
                     Overdue
                   </span>
-                ) : (
-                  <span className="inline-block rounded-full bg-warning/15 px-2.5 py-0.5 text-[11px] font-semibold text-warning">
-                    Due Soon
-                  </span>
                 )}
                 <p className="mt-1 text-xs text-muted tabular-nums">
-                  {formatDate(item.dueDate)}
+                  {formatDueDate(item.dueDate)}
                 </p>
               </div>
             </Link>

@@ -1,48 +1,17 @@
 import { Search } from "lucide-react";
+import { cn } from "../../lib/utils";
 
-function SearchBar({
-  value,
-  onChange,
-  placeholder = "Search...",
-  className = "",
-}) {
-  return (
-    <div
-      className={`
-        flex
-        items-center
-        w-full
-        h-11
-        rounded-full
-        border
-        border-border
-        bg-elevated/80
-        px-4
-        transition-all
-        focus-within:border-primary/50
-        focus-within:bg-surface
-        focus-within:ring-2
-        focus-within:ring-primary/15
-        ${className}
-      `}
-    >
-      <Search size={17} className="shrink-0 text-muted" />
-
-      <input
-        type="text"
-        {...(onChange
-          ? {
-              value,
-              onChange,
-            }
-          : {
-              defaultValue: value,
-            })}
-        placeholder={placeholder}
-        className="min-w-0 flex-1 bg-transparent px-3 text-sm text-text placeholder:text-muted outline-none"
-      />
-    </div>
-  );
+export default function SearchBar({ value, onChange, placeholder = "Search…", className }) {
+    return (
+        <div className={cn("flex min-h-10 min-w-0 items-center gap-2 rounded-lg border border-outline bg-surface px-3 focus-within:ring-2 focus-within:ring-primary", className)}>
+            <Search size={17} className="shrink-0 text-muted" aria-hidden="true" />
+            <input
+                type="search"
+                aria-label={placeholder.replace(/[.\u2026]+$/, "")}
+                {...(onChange ? { value, onChange } : { defaultValue: value })}
+                placeholder={placeholder}
+                className="min-w-0 flex-1 bg-transparent py-2 text-sm text-text placeholder:text-muted focus-visible:outline-none"
+            />
+        </div>
+    );
 }
-
-export default SearchBar;

@@ -7,6 +7,7 @@ export default {
   ],
   theme: {
     extend: {
+      opacity: { 12: "0.12", 35: "0.35" },
       colors: {
         sidebar: "rgb(var(--color-sidebar) / <alpha-value>)",
         background: "rgb(var(--color-background) / <alpha-value>)",
@@ -17,6 +18,9 @@ export default {
         border: "rgb(var(--color-border) / <alpha-value>)",
 
         primary: "rgb(var(--color-primary) / <alpha-value>)",
+        action: "rgb(var(--color-action) / <alpha-value>)",
+        outline: "rgb(var(--color-outline) / <alpha-value>)",
+        dangerAction: "rgb(var(--color-danger-action) / <alpha-value>)",
         primaryHover: "rgb(var(--color-primary-hover) / <alpha-value>)",
 
         text: "rgb(var(--color-text) / <alpha-value>)",

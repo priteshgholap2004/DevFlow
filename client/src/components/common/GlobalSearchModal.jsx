@@ -55,17 +55,18 @@ function GlobalSearchPanel({ open, onClose }) {
     };
 
     return (
-        <Modal open={open} onClose={onClose}>
-            <div className="w-[92vw] max-w-xl overflow-hidden rounded-3xl border border-border bg-card/95 shadow-2xl backdrop-blur-2xl">
+        <Modal open={open} onClose={onClose} label="Search projects and tasks">
+            <div className="w-[calc(100vw-2rem)] max-w-xl bg-card">
                 <div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
                     <Search size={18} className="shrink-0 text-muted" />
                     <input
                         type="text"
-                        autoFocus
+                        data-dialog-focus
+                        aria-label="Search terms"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search projects and tasks..."
-                        className="flex-1 bg-transparent text-sm text-text placeholder:text-muted outline-none"
+                        className="min-w-0 flex-1 bg-transparent text-sm text-text placeholder:text-muted outline-none"
                     />
                     <span className="rounded-md border border-border px-2 py-0.5 text-xs text-muted">
                         ESC
@@ -139,9 +140,7 @@ function GlobalSearchPanel({ open, onClose }) {
                                                 type="button"
                                                 onClick={() =>
                                                     handleNavigate(
-                                                        task.project?._id
-                                                            ? `/dashboard/projects/${task.project._id}`
-                                                            : "/dashboard/tasks"
+                                                        `/dashboard/tasks/${task._id}`
                                                     )
                                                 }
                                                 className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition hover:bg-hover"

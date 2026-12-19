@@ -5,15 +5,15 @@ import DashboardPanel from "../../../components/common/DashboardPanel";
 function TodayTasks({ tasks = [], loading = false }) {
     return (
         <DashboardPanel
-            title="My Tasks"
-            description="Active tasks prioritized by due date."
+            title="Today’s Tasks"
+            description="Pending tasks due today."
         >
             {loading ? (
                 <p className="py-6 text-sm text-muted">Loading tasks...</p>
             ) : tasks.length === 0 ? (
                 <div className="py-6 text-center">
                     <p className="text-sm text-muted">
-                        No pending tasks right now.
+                        No pending tasks are due today.
                     </p>
                     <Link
                         to="/dashboard/tasks"

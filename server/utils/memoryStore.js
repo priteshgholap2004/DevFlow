@@ -13,12 +13,25 @@ export function installMemoryStores(models) {
             !(cond instanceof mongoose.Types.ObjectId) &&
             !(cond instanceof RegExp)
         ) {
-            if ("$ne" in cond) return toStr(docVal) !== toStr(cond.$ne);
+            if ("$gt" in cond || "$gte" in cond || "$lt" in cond || "$lte" in cond) {
+                if (docVal == null) return false;
+                const value = Object.values(cond).some((bound) => bound instanceof Date) ? new Date(docVal) : docVal;
+                return (!("$gt" in cond) || value > cond.$gt) &&
+                    (!("$gte" in cond) || value >= cond.$gte) &&
+                    (!("$lt" in cond) || value < cond.$lt) &&
+                    (!("$lte" in cond) || value <= cond.$lte);
+            }
+            if ("$nin" in cond) return !cond.$nin.some((value) => matchValue(docVal, value));
+            if ("$ne" in cond && cond.$ne === null) return docVal != null;
+            if ("$ne" in cond) return Array.isArray(docVal)
+                ? docVal.every((value) => toStr(value) !== toStr(cond.$ne))
+                : toStr(docVal) !== toStr(cond.$ne);
             if ("$in" in cond) {
                 const list = cond.$in.map(toStr);
                 return list.includes(toStr(docVal));
             }
         }
+        if (Array.isArray(docVal)) return docVal.some((value) => matchValue(value, cond));
         if (cond instanceof RegExp) {
             return cond.test(String(docVal ?? ""));
         }
@@ -30,6 +43,10 @@ export function installMemoryStores(models) {
 
     const matches = (doc, query = {}) => {
         for (const [key, cond] of Object.entries(query)) {
+            if (key === "$and") {
+                if (!cond.every((sub) => matches(doc, sub))) return false;
+                continue;
+            }
             if (key === "$or") {
                 if (!cond.some((sub) => matches(doc, sub))) return false;
                 continue;
@@ -41,7 +58,12 @@ export function installMemoryStores(models) {
                 if (!found) return false;
                 continue;
             }
-            if (!matchValue(doc[key], cond)) return false;
+            if (cond && "$elemMatch" in Object(cond)) {
+                if (!Array.isArray(doc[key]) || !doc[key].some((item) => matches(item, cond.$elemMatch))) return false;
+                continue;
+            }
+            const value = key.includes(".") ? key.split(".").reduce((entry, field) => entry?.[field], doc) : doc[key];
+            if (!matchValue(value, cond)) return false;
         }
         return true;
     };
@@ -51,6 +73,7 @@ export function installMemoryStores(models) {
     )) {
         const store = [];
         stores[name] = store;
+        const hidden = Object.entries(ModelClass.schema.paths).filter(([, path]) => path.options.select === false).map(([field]) => field);
 
         const wrapDoc = (raw) => {
             if (!raw) return null;
@@ -137,6 +160,7 @@ export function installMemoryStores(models) {
         const makeQuery = (resultPromise, isArray = false) => {
             let sortSpec = null;
             let limitNum = null;
+            let skipNum = 0;
             let doPopulate = false;
             let selectSpec = null;
 
@@ -151,6 +175,10 @@ export function installMemoryStores(models) {
                 },
                 sort(spec) {
                     sortSpec = spec;
+                    return q;
+                },
+                skip(n) {
+                    skipNum = n;
                     return q;
                 },
                 limit(n) {
@@ -185,11 +213,15 @@ export function installMemoryStores(models) {
                                 return 0;
                             });
                         }
-                        if (isArray && limitNum !== null) {
-                            out = out.slice(0, limitNum);
-                        }
-                        if (!isArray && selectSpec === "-password" && out) {
-                            delete out.password;
+                        if (isArray) out = out.slice(skipNum, limitNum === null ? undefined : skipNum + limitNum);
+                        for (const entry of isArray ? out : [out]) {
+                            const selected = (selectSpec ?? "").split(" ");
+                            for (const field of hidden) {
+                                if (!selected.includes(`+${field}`)) delete entry[field];
+                            }
+                            for (const field of selectSpec?.split(" ") ?? []) {
+                                if (field.startsWith("-")) delete entry[field.slice(1)];
+                            }
                         }
                         resolve(out);
                     }, reject);
@@ -245,6 +277,13 @@ export function installMemoryStores(models) {
             return makeQuery(Promise.resolve(removed), false);
         };
 
+        ModelClass.updateOne = async (query, updates, { upsert = false } = {}) => {
+            const doc = store.find((entry) => matches(entry, query));
+            if (!doc && upsert) await ModelClass.create({ ...query, ...updates.$setOnInsert });
+            if (doc && updates.$set) Object.assign(doc, updates.$set);
+            return { matchedCount: doc ? 1 : 0, upsertedCount: !doc && upsert ? 1 : 0 };
+        };
+
         ModelClass.deleteMany = async (query) => {
             let deleted = 0;
             for (let i = store.length - 1; i >= 0; i--) {
@@ -258,7 +297,12 @@ export function installMemoryStores(models) {
 
         ModelClass.updateMany = async (query, update) => {
             for (const doc of store) {
-                if (matches(doc, query) && update.$addToSet) {
+                if (!matches(doc, query)) continue;
+                if (update.$set) Object.assign(doc, update.$set);
+                for (const [field, value] of Object.entries(update.$pull ?? {})) {
+                    if (Array.isArray(doc[field])) doc[field] = doc[field].filter((entry) => !matchValue(entry, value));
+                }
+                if (update.$addToSet) {
                     for (const [field, val] of Object.entries(
                         update.$addToSet
                     )) {
@@ -271,6 +315,9 @@ export function installMemoryStores(models) {
             }
             return { acknowledged: true };
         };
+
+        ModelClass.distinct = async (field, query) => [...new Map(store.filter((entry) => matches(entry, query))
+            .filter((entry) => entry[field] != null).map((entry) => [toStr(entry[field]), entry[field]])).values()];
 
         ModelClass.countDocuments = async (query) =>
             store.filter((d) => matches(d, query)).length;

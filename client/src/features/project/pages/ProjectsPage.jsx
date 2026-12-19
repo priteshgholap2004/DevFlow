@@ -1,3 +1,4 @@
+import PageHeader from "../../../components/common/PageHeader";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import Button from "../../../components/ui/Button";
@@ -11,14 +12,19 @@ import {
 import ProjectToolbar from "../components/ProjectToolbar";
 import CreateProjectModal from "../components/CreateProjectModal";
 import Modal from "../../../components/ui/Modal";
+import { useAuth } from "../../../hooks/useAuth";
+import { canManageProjects } from "../../../lib/workspacePermissions";
 import { useWorkspace } from "../../../hooks/useWorkspace";
 
 function ProjectsPage() {
     const { activeWorkspace } = useWorkspace();
+    const { user } = useAuth();
+    const canManage = canManageProjects(activeWorkspace, user?._id);
     const activeWorkspaceId = activeWorkspace?._id;
     const [searchParams, setSearchParams] = useSearchParams();
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("all");
+    const [archive, setArchive] = useState("active");
     const [sort, setSort] = useState("newest");
 
     const isCreateParam = searchParams.get("create") === "true";
@@ -33,7 +39,7 @@ function ProjectsPage() {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
     const refreshProjects = async () => {
-        const response = await getProjects(activeWorkspaceId);
+        const response = await getProjects(activeWorkspaceId, archive);
         setProjects(response.data.data);
         setError("");
     };
@@ -43,7 +49,7 @@ function ProjectsPage() {
 
         const loadProjects = async () => {
             try {
-                const response = await getProjects(activeWorkspaceId);
+                const response = await getProjects(activeWorkspaceId, archive);
                 if (!ignore) {
                     setProjects(response.data.data);
                     setError("");
@@ -67,7 +73,7 @@ function ProjectsPage() {
         return () => {
             ignore = true;
         };
-    }, [activeWorkspaceId]);
+    }, [activeWorkspaceId, archive]);
 
     const handleCreateProject = async (projectData) => {
         await createProject({
@@ -134,28 +140,13 @@ function ProjectsPage() {
     });
 
     return (
-        <div className="mx-auto max-w-7xl space-y-8">
-            {/* Page Header */}
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold text-text">
-                        Projects
-                    </h1>
-
-                    <p className="mt-2 text-muted">
-                        Manage, track, and collaborate on all your projects.
-                    </p>
-                </div>
-
-                <Button
-                    onClick={() => {
-                        setSelectedProject(null);
-                        setIsProjectModalOpen(true);
-                    }}
-                >
-                    New Project
-                </Button>
-            </div>
+        <div className="app-page">
+            <PageHeader title="Projects" description="Track project progress, deadlines, and tasks.">
+                {canManage && <Button onClick={() => {
+                    setSelectedProject(null);
+                    setIsProjectModalOpen(true);
+                }}>New project</Button>}
+            </PageHeader>
 
             {error && (
                 <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
@@ -170,23 +161,23 @@ function ProjectsPage() {
                 onStatusChange={setStatus}
                 sort={sort}
                 onSortChange={setSort}
+                archive={archive}
+                onArchiveChange={setArchive}
             />
 
             {/* Project Grid */}
             {loading ? (
-                <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center text-muted shadow-card">
+                <div className="rounded-xl border border-border bg-card px-6 py-16 text-center text-muted shadow-card">
                     Loading projects...
                 </div>
             ) : sortedProjects.length > 0 ? (
                 <ProjectGrid
                     projects={sortedProjects}
-                    onEdit={handleEditClick}
-                    onDelete={handleDeleteClick}
+                    onEdit={canManage ? handleEditClick : undefined}
+                    onDelete={canManage ? handleDeleteClick : undefined}
                 />
             ) : (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center shadow-card">
-                    <div className="mb-4 text-5xl">📁</div>
-
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card px-6 py-16 text-center shadow-card">
                     <h2 className="text-xl font-semibold text-text">
                         No projects found
                     </h2>
@@ -209,7 +200,7 @@ function ProjectsPage() {
             )}
 
             <CreateProjectModal
-                open={isProjectModalOpen || isCreateParam}
+                open={canManage && (isProjectModalOpen || isCreateParam)}
                 onClose={() => {
                     setIsProjectModalOpen(false);
                     setSelectedProject(null);
@@ -224,13 +215,14 @@ function ProjectsPage() {
             />
 
             <Modal
+                label="Delete project"
                 open={isDeleteModalOpen}
                 onClose={() => {
                     setIsDeleteModalOpen(false);
                     setProjectToDelete(null);
                 }}
             >
-                <div className="w-[92vw] max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl">
+                <div className="w-[calc(100vw-2rem)] max-w-md rounded-xl bg-card p-5">
                     <h2 className="text-xl font-semibold text-text">
                         Delete Project
                     </h2>

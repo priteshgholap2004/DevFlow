@@ -1,12 +1,11 @@
 import Activity from "../models/Activity.js";
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
-import Workspace from "../models/Workspace.js";
-import { buildProjectScopeFilter } from "../utils/workspaceAccess.js";
+import { buildActivityScopeFilter, buildProjectScopeFilter, getAccessibleWorkspaces, sameId, workspaceRole } from "../utils/workspaceAccess.js";
 
-function formatDayKey(date) {
-    return date.toISOString().split("T")[0];
-}
+import { withProjectStats } from "../utils/syncProjectStats.js";
+import { sendError } from "../utils/httpError.js";
+import { dayKey, offsetDay, weeklyVelocity } from "../utils/dates.js";
 
 export const getDashboardSummary = async (req, res) => {
     try {
@@ -17,36 +16,27 @@ export const getDashboardSummary = async (req, res) => {
             ownerId,
             requestedWorkspaceId
         );
-        const projects = await Project.find(projectFilter).sort({
+        const projectDocs = await Project.find(projectFilter).sort({
             createdAt: -1,
         });
-        const projectIds = projects.map((p) => p._id);
+        const projectIds = projectDocs.map((p) => p._id);
+        const activityScope = await buildActivityScopeFilter(ownerId, requestedWorkspaceId);
 
         const [tasks, workspaces, activityDocs] = await Promise.all([
             Task.find({ project: { $in: projectIds } })
                 .populate("project", "name")
                 .populate("assignee", "name avatar")
                 .sort({ dueDate: 1, createdAt: -1 }),
-            Workspace.find({
-                $or: [{ owner: ownerId }, { "members.user": ownerId }],
-            })
-                .populate("members.user", "name email avatar")
-                .sort({ createdAt: 1 }),
-            Activity.find(
-                requestedWorkspaceId
-                    ? {
-                          $or: [
-                              { workspace: requestedWorkspaceId },
-                              { user: ownerId, workspace: null },
-                          ],
-                      }
-                    : { user: ownerId }
-            )
+            getAccessibleWorkspaces(ownerId)
+                .populate("owner", "name email avatar")
+                .populate("members.user", "name email avatar"),
+            Activity.find(activityScope)
                 .populate("user", "name avatar")
                 .sort({ createdAt: -1 })
                 .limit(6),
         ]);
 
+        const projects = await withProjectStats(projectDocs, tasks);
         const activeProjects = projects.filter(
             (project) => project.status === "Active"
         ).length;
@@ -60,17 +50,14 @@ export const getDashboardSummary = async (req, res) => {
             (task) => task.priority === "high"
         ).length;
 
-        const now = new Date();
-        const startOfToday = new Date(now);
-        startOfToday.setHours(0, 0, 0, 0);
-        const nextWeek = new Date(startOfToday);
-        nextWeek.setDate(nextWeek.getDate() + 7);
+        const today = dayKey(new Date());
+        const nextWeek = offsetDay(today, 7);
 
         const overdueTasksList = pendingTasks.filter(
-            (task) => task.dueDate && new Date(task.dueDate) < startOfToday
+            (task) => task.dueDate && dayKey(task.dueDate) < today
         );
         const upcomingDeadlinesList = pendingTasks.filter(
-            (task) => task.dueDate && new Date(task.dueDate) <= nextWeek
+            (task) => task.dueDate && dayKey(task.dueDate) >= today && dayKey(task.dueDate) < nextWeek
         );
 
         const formatTaskSummary = (task) => ({
@@ -85,15 +72,13 @@ export const getDashboardSummary = async (req, res) => {
             isOverdue: Boolean(
                 task.status !== "Done" &&
                     task.dueDate &&
-                    new Date(task.dueDate) < startOfToday
+                    dayKey(task.dueDate) < today
             ),
         });
 
-        const todayTasks = pendingTasks.slice(0, 5).map(formatTaskSummary);
-        const upcomingDeadlines = pendingTasks
-            .filter((task) => task.dueDate)
-            .slice(0, 6)
-            .map(formatTaskSummary);
+        const todayTasks = pendingTasks.filter((task) => task.dueDate && dayKey(task.dueDate) === today)
+            .slice(0, 5).map(formatTaskSummary);
+        const upcomingDeadlines = upcomingDeadlinesList.slice(0, 6).map(formatTaskSummary);
 
         const activeWorkspace =
             workspaces.find(
@@ -104,17 +89,18 @@ export const getDashboardSummary = async (req, res) => {
             workspaces[0] ||
             null;
 
-        const workspaceMembers = activeWorkspace
-            ? activeWorkspace.members
-                  .filter((m) => m.user)
-                  .map((m) => ({
-                      _id: m.user._id,
-                      name: m.user.name,
-                      email: m.user.email,
-                      avatar: m.user.avatar,
-                      role: m.role,
-                  }))
-            : [];
+        const memberProfile = (user, role) => ({
+            _id: user._id, name: user.name, email: user.email, avatar: user.avatar, role,
+        });
+        const rosters = new Map(workspaces.map((workspace) => [
+            String(workspace._id),
+            [
+                ...(workspace.owner ? [memberProfile(workspace.owner, "Owner")] : []),
+                ...workspace.members.filter(({ user }) => user && !sameId(user, workspace.owner))
+                    .map(({ user }) => memberProfile(user, workspaceRole(workspace, user))),
+            ],
+        ]));
+        const workspaceMembers = rosters.get(String(activeWorkspace?._id)) ?? [];
 
         const projectsOverview = projects.slice(0, 4).map((project) => ({
             _id: project._id,
@@ -125,52 +111,19 @@ export const getDashboardSummary = async (req, res) => {
             tasks: project.tasks,
             members: project.members,
             dueDate: project.dueDate,
-            teamMembers: workspaceMembers.slice(0, 4),
+            teamMembers: project.workspace
+                ? (rosters.get(String(project.workspace)) ?? []).filter((member) => project.visibility !== "restricted" ||
+                    ["Owner", "Admin"].includes(member.role) || project.projectMembers?.some((id) => sameId(id, member._id))).slice(0, 4)
+                : [memberProfile(req.user, "Owner")],
         }));
 
-        let recentActivity;
-        if (activityDocs.length > 0) {
-            recentActivity = activityDocs.map((item) => ({
-                id: item._id,
-                type:
-                    item.entityType === "task" && item.action === "completed"
-                        ? "task_done"
-                        : item.entityType,
-                text: item.message,
-                actor: item.user?.name || "You",
-                timestamp: item.createdAt,
-            }));
-        } else {
-            const recentProjects = projects.slice(0, 3).map((project) => ({
-                id: `project-${project._id}`,
-                type: "project",
-                text: `Project "${project.name}" (${project.status})`,
-                actor: "Workspace",
-                timestamp: project.updatedAt || project.createdAt,
-            }));
-
-            const recentTaskEvents = [...tasks]
-                .sort(
-                    (a, b) =>
-                        new Date(b.updatedAt || b.createdAt) -
-                        new Date(a.updatedAt || a.createdAt)
-                )
-                .slice(0, 4)
-                .map((task) => ({
-                    id: `task-${task._id}`,
-                    type: task.status === "Done" ? "task_done" : "task",
-                    text:
-                        task.status === "Done"
-                            ? `Completed "${task.title}"`
-                            : `Task "${task.title}" (${task.status})`,
-                    actor: task.assignee?.name || "Workspace",
-                    timestamp: task.updatedAt || task.createdAt,
-                }));
-
-            recentActivity = [...recentTaskEvents, ...recentProjects]
-                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-                .slice(0, 6);
-        }
+        const recentActivity = activityDocs.map((item) => ({
+            id: item._id,
+            type: item.entityType === "task" && item.action === "completed" ? "task_done" : item.entityType,
+            text: item.message,
+            actor: item.user?.name || "Unknown",
+            timestamp: item.createdAt,
+        }));
 
         const teamOverview = activeWorkspace
             ? {
@@ -180,36 +133,7 @@ export const getDashboardSummary = async (req, res) => {
               }
             : null;
 
-        // Productivity overview metrics
-        const days = [];
-        for (let i = 6; i >= 0; i -= 1) {
-            const d = new Date();
-            d.setHours(0, 0, 0, 0);
-            d.setDate(d.getDate() - i);
-            const key = formatDayKey(d);
-            days.push({
-                date: key,
-                label: d.toLocaleDateString("en-US", { weekday: "short" }),
-                created: 0,
-                completed: 0,
-            });
-        }
-
-        const dayMap = new Map(days.map((d) => [d.date, d]));
-        for (const task of tasks) {
-            if (task.createdAt) {
-                const createdKey = formatDayKey(new Date(task.createdAt));
-                if (dayMap.has(createdKey)) {
-                    dayMap.get(createdKey).created += 1;
-                }
-            }
-            if (task.status === "Done" && task.updatedAt) {
-                const updatedKey = formatDayKey(new Date(task.updatedAt));
-                if (dayMap.has(updatedKey)) {
-                    dayMap.get(updatedKey).completed += 1;
-                }
-            }
-        }
+        const days = weeklyVelocity(tasks, today);
 
         const taskStatusDistribution = {
             Todo: tasks.filter((t) => t.status === "Todo").length,
@@ -260,10 +184,6 @@ export const getDashboardSummary = async (req, res) => {
             },
         });
     } catch (error) {
-        const statusCode = error.status || 500;
-        res.status(statusCode).json({
-            success: false,
-            message: error.message,
-        });
+        sendError(res, error);
     }
 };

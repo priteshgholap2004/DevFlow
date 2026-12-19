@@ -1,10 +1,11 @@
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
 import { buildProjectScopeFilter } from "../utils/workspaceAccess.js";
-
-function formatDayKey(date) {
-    return date.toISOString().split("T")[0];
-}
+import { buildAnalyticsReport } from "../utils/analyticsReport.js";
+import { buildReportCsv, buildReportPdf } from "../utils/analyticsExport.js";
+import { withProjectStats } from "../utils/syncProjectStats.js";
+import { httpError, sendError } from "../utils/httpError.js";
+import { dayKey, weeklyVelocity } from "../utils/dates.js";
 
 export const getAnalytics = async (req, res) => {
     try {
@@ -14,12 +15,13 @@ export const getAnalytics = async (req, res) => {
             workspaceId
         );
 
-        const projects = await Project.find(projectFilter).sort({
-            progress: -1,
-        });
-        const projectIds = projects.map((p) => p._id);
+        const projectDocs = await Project.find(projectFilter);
+        const projectIds = projectDocs.map((p) => p._id);
         const tasks = await Task.find({ project: { $in: projectIds } });
 
+        const projects = (await withProjectStats(projectDocs, tasks)).sort(
+            (a, b) => b.progress - a.progress
+        );
         const totalProjects = projects.length;
         const activeProjects = projects.filter(
             (p) => p.status === "Active"
@@ -31,10 +33,10 @@ export const getAnalytics = async (req, res) => {
                 ? 0
                 : Math.round((completedTasks / totalTasks) * 100);
 
-        const now = new Date();
+        const today = dayKey(new Date());
         const overdueTasks = tasks.filter(
             (t) =>
-                t.status !== "Done" && t.dueDate && new Date(t.dueDate) < now
+                t.status !== "Done" && t.dueDate && dayKey(t.dueDate) < today
         ).length;
 
         const projectStatusBreakdown = {
@@ -57,36 +59,7 @@ export const getAnalytics = async (req, res) => {
             low: tasks.filter((t) => t.priority === "low").length,
         };
 
-        const days = [];
-        for (let i = 6; i >= 0; i -= 1) {
-            const d = new Date();
-            d.setHours(0, 0, 0, 0);
-            d.setDate(d.getDate() - i);
-            const key = formatDayKey(d);
-            days.push({
-                date: key,
-                label: d.toLocaleDateString("en-US", { weekday: "short" }),
-                created: 0,
-                completed: 0,
-            });
-        }
-
-        const dayMap = new Map(days.map((d) => [d.date, d]));
-
-        for (const task of tasks) {
-            if (task.createdAt) {
-                const createdKey = formatDayKey(new Date(task.createdAt));
-                if (dayMap.has(createdKey)) {
-                    dayMap.get(createdKey).created += 1;
-                }
-            }
-            if (task.status === "Done" && task.updatedAt) {
-                const updatedKey = formatDayKey(new Date(task.updatedAt));
-                if (dayMap.has(updatedKey)) {
-                    dayMap.get(updatedKey).completed += 1;
-                }
-            }
-        }
+        const days = weeklyVelocity(tasks, today);
 
         const projectProgress = projects.slice(0, 6).map((p) => ({
             _id: p._id,
@@ -115,10 +88,48 @@ export const getAnalytics = async (req, res) => {
             },
         });
     } catch (error) {
-        const statusCode = error.status || 500;
-        res.status(statusCode).json({
-            success: false,
-            message: error.message,
+        sendError(res, error);
+    }
+};
+
+export const getAnalyticsReport = async (req, res) => {
+    try {
+        const report = await buildAnalyticsReport(req.user._id, req.query);
+        res.status(200).json({
+            success: true,
+            data: report,
         });
+    } catch (error) {
+        sendError(res, error);
+    }
+};
+
+export const exportAnalyticsReport = async (req, res) => {
+    try {
+        const format = String(req.query.format || "csv").toLowerCase();
+        if (format !== "csv" && format !== "pdf") {
+            throw httpError(400, "Export format must be csv or pdf.");
+        }
+
+        const report = await buildAnalyticsReport(req.user._id, req.query);
+        const filename = `devflow-report-${report.filters.start}-to-${report.filters.end}.${format}`;
+
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename="${filename}"`
+        );
+
+        if (format === "csv") {
+            const csv = buildReportCsv(report);
+            res.setHeader("Content-Type", "text/csv; charset=utf-8");
+            return res.status(200).send(csv);
+        }
+
+        const pdfBuffer = await buildReportPdf(report);
+        res.setHeader("Content-Type", "application/pdf");
+        return res.status(200).send(pdfBuffer);
+    } catch (error) {
+        sendError(res, error);
     }
 };

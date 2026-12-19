@@ -1,128 +1,29 @@
-import { Check, ChevronDown, Users } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useLayout } from "../../hooks/useLayout";
+import { ChevronDown, FolderKanban } from "lucide-react";
 import { useWorkspace } from "../../hooks/useWorkspace";
 import { cn } from "../../lib/utils";
+import Brand from "./Brand";
 
-function SidebarLogo() {
-    const navigate = useNavigate();
-    const { sidebarCollapsed, closeMobileSidebar } = useLayout();
+export default function SidebarLogo({ compact = false, onNavigate }) {
     const { workspaces, activeWorkspace, selectWorkspace } = useWorkspace();
-    const [open, setOpen] = useState(false);
-    const menuRef = useRef(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
-                setOpen(false);
-            }
-        };
-
-        document.addEventListener("mousedown", handleClickOutside);
-        return () =>
-            document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
 
     return (
-        <div
-            ref={menuRef}
-            className={cn(
-                "relative border-b border-white/10 transition-all duration-300",
-                sidebarCollapsed ? "p-3.5" : "px-5 py-4"
-            )}
-        >
-            <div
-                className={cn(
-                    "flex items-center",
-                    sidebarCollapsed ? "justify-center" : "gap-3"
-                )}
-            >
-                <button
-                    type="button"
-                    onClick={() => {
-                        navigate("/dashboard");
-                        closeMobileSidebar();
-                    }}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-bold text-white shadow-glow transition hover:bg-primaryHover"
-                    aria-label="Go to Home"
-                >
-                    ◈
-                </button>
-
-                {!sidebarCollapsed && (
-                    <div className="min-w-0 flex-1">
-                        <h2 className="truncate text-base font-bold tracking-tight text-white">
-                            DevFlow
-                        </h2>
-
-                        <button
-                            type="button"
-                            onClick={() => setOpen((prev) => !prev)}
-                            className="mt-0.5 flex max-w-full items-center gap-1 text-xs font-medium text-[#9EA2BE] transition-colors hover:text-white"
-                        >
-                            <span className="truncate">
-                                {activeWorkspace?.name || "Team Workspace"}
-                            </span>
-                            <ChevronDown size={14} className="shrink-0" />
-                        </button>
-                    </div>
-                )}
-            </div>
-
-            {open && !sidebarCollapsed && (
-                <div className="absolute left-3 right-3 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-[#1F203D] p-2 shadow-2xl">
-                    <p className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/50">
-                        Workspaces
-                    </p>
-                    <div className="max-h-48 space-y-1 overflow-y-auto">
-                        {workspaces.map((ws) => {
-                            const isCurrent = ws._id === activeWorkspace?._id;
-                            return (
-                                <button
-                                    key={ws._id}
-                                    type="button"
-                                    onClick={() => {
-                                        selectWorkspace(ws._id);
-                                        setOpen(false);
-                                    }}
-                                    className={cn(
-                                        "flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-sm transition",
-                                        isCurrent
-                                            ? "bg-primary text-white font-medium"
-                                            : "text-white/80 hover:bg-white/10 hover:text-white"
-                                    )}
-                                >
-                                    <span className="truncate">{ws.name}</span>
-                                    {isCurrent && (
-                                        <Check
-                                            size={15}
-                                            className="shrink-0 text-white"
-                                        />
-                                    )}
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    <hr className="my-2 border-white/10" />
-
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setOpen(false);
-                            closeMobileSidebar();
-                            navigate("/dashboard/team");
-                        }}
-                        className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-[#B8A6FF] transition hover:bg-white/10 hover:text-white"
+        <div className={cn("border-b border-border p-4", compact && "grid justify-items-center px-2")}>
+            <Brand to="/dashboard" compact={compact} onClick={onNavigate} />
+            {!compact && (
+                <div className="relative mt-4">
+                    <FolderKanban size={16} aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2.5 text-muted" />
+                    <select
+                        aria-label="Current workspace"
+                        className="field w-full appearance-none truncate py-2 pl-8 pr-8 font-medium"
+                        value={activeWorkspace?._id ?? ""}
+                        onChange={(event) => selectWorkspace(event.target.value)}
                     >
-                        <Users size={14} />
-                        <span>Manage Workspaces & Team</span>
-                    </button>
+                        {!workspaces.length && <option value="">Personal scope</option>}
+                        {workspaces.map(({ _id, name, archivedAt }) => <option key={_id} value={_id}>{name}{archivedAt ? " (archived)" : ""}</option>)}
+                    </select>
+                    <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-2.5 top-2.5 text-muted" />
                 </div>
             )}
         </div>
     );
 }
-
-export default SidebarLogo;
