@@ -132,86 +132,85 @@ function Navbar() {
         z-30
         flex
         h-16
-        sm:h-[68px]
+        sm:h-[72px]
         items-center
         justify-between
-        gap-2
+        gap-3
         border-b
         border-border
-        bg-surface/75
-        backdrop-blur-2xl
-        backdrop-saturate-150
-        px-3
+        bg-card/95
+        backdrop-blur-xl
+        px-4
         sm:px-6
         lg:px-8
         "
       >
         {/* LEFT */}
-        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-4">
           <button
             type="button"
             onClick={handleMenuClick}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-hover hover:text-text"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted transition-colors hover:bg-hover hover:text-text"
             aria-label="Toggle Sidebar"
           >
-            <Menu size={19} />
+            <Menu size={18} />
           </button>
 
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="hidden h-10 flex-1 max-w-xs md:max-w-md lg:max-w-lg items-center justify-between rounded-full border border-border bg-elevated/80 px-4 text-left transition hover:border-primary/40 hover:bg-surface sm:flex"
+            className="hidden h-10 flex-1 max-w-xs md:max-w-md lg:max-w-lg items-center justify-between rounded-xl border border-border bg-background px-3.5 text-left transition hover:border-primary/40 hover:bg-card sm:flex"
           >
             <span className="flex min-w-0 items-center gap-2.5 text-sm text-muted">
               <Search size={16} className="shrink-0" />
-              <span className="truncate">Search projects and tasks...</span>
+              <span className="truncate">Search projects, tasks, or team...</span>
             </span>
 
-            <span className="ml-2 shrink-0 rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-muted">
-              ⌘K
+            <span className="ml-2 shrink-0 rounded-md border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-muted">
+              Ctrl K
             </span>
           </button>
         </div>
 
         {/* RIGHT */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition hover:bg-hover hover:text-text sm:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-muted transition hover:bg-hover hover:text-text sm:hidden"
             aria-label="Search"
           >
-            <Search size={18} />
+            <Search size={17} />
           </button>
 
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition hover:bg-hover hover:text-text"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-muted transition hover:bg-hover hover:text-text"
             aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
             title={isDark ? "Light Mode" : "Dark Mode"}
           >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            {isDark ? <Sun size={17} /> : <Moon size={17} />}
           </button>
 
           <div ref={notifRef} className="relative">
             <button
               type="button"
               onClick={handleBellClick}
-              className="relative flex h-9 w-9 items-center justify-center rounded-full text-muted transition hover:bg-hover hover:text-text"
+              className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-muted transition hover:bg-hover hover:text-text"
               aria-label="Notifications"
             >
-              <Bell size={18} />
+              <Bell size={17} />
 
               {unreadCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
             </button>
 
             {notifOpen && (
-              <div className="fixed left-3 right-3 top-16 mt-1 overflow-hidden rounded-2xl border border-border bg-card/95 shadow-2xl backdrop-blur-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
+              <div className="fixed left-3 right-3 top-16 mt-1 overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
                 <div className="flex items-center justify-between border-b border-border px-4 py-3">
                   <span className="text-sm font-semibold text-text">
                     Notifications
@@ -266,21 +265,21 @@ function Navbar() {
           </div>
 
           <Button
-            onClick={() => navigate("/dashboard/projects")}
+            onClick={() => navigate("/dashboard/projects?create=true")}
             className="h-9 px-3 sm:px-4"
           >
             <Plus size={16} />
-            <span className="hidden sm:inline">New</span>
+            <span className="hidden sm:inline">Create Project</span>
           </Button>
 
           <div ref={profileRef} className="relative">
             <button
               type="button"
               onClick={() => setProfileOpen((prev) => !prev)}
-              className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-hover"
+              className="flex items-center gap-2 rounded-xl border border-border bg-background p-1 pr-2 transition-colors hover:bg-hover"
             >
               <Avatar
-                name={user?.name || "Guest"}
+                name={user?.name || "Emma"}
                 image={user?.avatar}
                 size="sm"
               />
@@ -293,7 +292,7 @@ function Navbar() {
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-border bg-card/95 p-3 shadow-2xl backdrop-blur-2xl">
+              <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-border bg-card p-3 shadow-2xl">
                 <div className="px-2 py-1">
                   <p className="truncate text-sm font-semibold text-text">
                     {user?.name}

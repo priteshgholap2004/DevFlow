@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import Button from "../../../components/ui/Button";
 import ProjectGrid from "../components/ProjectGrid";
 import {
@@ -15,11 +16,13 @@ import { useWorkspace } from "../../../hooks/useWorkspace";
 function ProjectsPage() {
     const { activeWorkspace } = useWorkspace();
     const activeWorkspaceId = activeWorkspace?._id;
+    const [searchParams, setSearchParams] = useSearchParams();
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("all");
     const [sort, setSort] = useState("newest");
 
-    const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
+    const isCreateParam = searchParams.get("create") === "true";
+    const [isProjectModalOpen, setIsProjectModalOpen] = useState(isCreateParam);
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -206,10 +209,14 @@ function ProjectsPage() {
             )}
 
             <CreateProjectModal
-                open={isProjectModalOpen}
+                open={isProjectModalOpen || isCreateParam}
                 onClose={() => {
                     setIsProjectModalOpen(false);
                     setSelectedProject(null);
+                    if (isCreateParam) {
+                        searchParams.delete("create");
+                        setSearchParams(searchParams, { replace: true });
+                    }
                 }}
                 onCreateProject={handleCreateProject}
                 onUpdateProject={handleUpdateProject}

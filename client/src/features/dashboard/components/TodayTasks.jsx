@@ -5,8 +5,8 @@ import DashboardPanel from "../../../components/common/DashboardPanel";
 function TodayTasks({ tasks = [], loading = false }) {
     return (
         <DashboardPanel
-            title="Upcoming Tasks"
-            description="Stay on top of your priorities."
+            title="My Tasks"
+            description="Active tasks prioritized by due date."
         >
             {loading ? (
                 <p className="py-6 text-sm text-muted">Loading tasks...</p>
@@ -23,7 +23,7 @@ function TodayTasks({ tasks = [], loading = false }) {
                     </Link>
                 </div>
             ) : (
-                <div className="space-y-4">
+                <div className="space-y-3">
                     {tasks.map((task) => (
                         <TaskItem key={task._id} {...task} />
                     ))}

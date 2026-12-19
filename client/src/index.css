@@ -3,53 +3,57 @@
 @tailwind utilities;
 
 :root {
-  --color-background: 245 245 247;
-  --color-surface: 255 255 255;
-  --color-card: 255 255 255;
-  --color-elevated: 242 242 247;
-  --color-hover: 235 235 240;
-  --color-border: rgba(0, 0, 0, 0.08);
+  --color-sidebar: 23 23 45;         /* #17172D */
+  --color-background: 247 248 252;   /* #F7F8FC */
+  --color-surface: 255 255 255;      /* #FFFFFF */
+  --color-card: 255 255 255;         /* #FFFFFF */
+  --color-elevated: 247 248 252;     /* #F7F8FC */
+  --color-hover: 238 240 247;
+  --color-border: 232 233 240;       /* #E8E9F0 */
 
-  --color-primary: 0 122 255;
-  --color-primary-hover: 0 102 214;
+  --color-primary: 112 71 232;       /* #7047E8 */
+  --color-primary-hover: 96 53 214;  /* #6035D6 */
 
-  --color-text: 29 29 31;
-  --color-muted: 110 110 115;
+  --color-text: 25 26 46;            /* #191A2E */
+  --color-muted: 119 123 145;        /* #777B91 */
 
-  --color-success: 52 199 89;
-  --color-warning: 255 149 0;
-  --color-danger: 255 59 48;
+  --color-success: 34 196 119;       /* #22C477 */
+  --color-warning: 244 183 64;       /* #F4B740 */
+  --color-danger: 241 91 112;        /* #F15B70 */
+  --color-info: 57 149 245;          /* #3995F5 */
 
-  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-glow: 0 4px 16px rgba(0, 122, 255, 0.24);
+  --shadow-card: 0 1px 3px rgba(25, 26, 46, 0.04), 0 6px 20px rgba(25, 26, 46, 0.03);
+  --shadow-glow: 0 4px 14px rgba(112, 71, 232, 0.25);
 }
 
 .dark {
-  --color-background: 0 0 0;
-  --color-surface: 28 28 30;
-  --color-card: 28 28 30;
-  --color-elevated: 44 44 46;
-  --color-hover: 44 44 46;
-  --color-border: rgba(255, 255, 255, 0.1);
+  --color-sidebar: 23 23 45;
+  --color-background: 15 16 32;
+  --color-surface: 25 26 46;
+  --color-card: 25 26 46;
+  --color-elevated: 34 36 62;
+  --color-hover: 42 44 74;
+  --color-border: 46 49 82;
 
-  --color-primary: 10 132 255;
-  --color-primary-hover: 64 156 255;
+  --color-primary: 112 71 232;
+  --color-primary-hover: 96 53 214;
 
-  --color-text: 245 245 247;
-  --color-muted: 152 152 157;
+  --color-text: 247 248 252;
+  --color-muted: 158 162 184;
 
-  --color-success: 48 209 88;
-  --color-warning: 255 159 10;
-  --color-danger: 255 69 58;
+  --color-success: 34 196 119;
+  --color-warning: 244 183 64;
+  --color-danger: 241 91 112;
+  --color-info: 57 149 245;
 
-  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --shadow-glow: 0 4px 20px rgba(10, 132, 255, 0.28);
+  --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 4px 18px rgba(112, 71, 232, 0.32);
 }
 
 body {
   background-color: rgb(var(--color-background));
   color: rgb(var(--color-text));
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

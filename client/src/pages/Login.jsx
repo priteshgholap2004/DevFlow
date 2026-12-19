@@ -23,6 +23,27 @@ function Login() {
         if (error) setError("");
     };
 
+    const performLogin = async (email, password) => {
+        try {
+            setLoading(true);
+            setError("");
+
+            const response = await loginUser({ email, password });
+            login(response.data.data, response.data.token);
+            navigate("/dashboard");
+        } catch (err) {
+            if (!err.response) {
+                setError(
+                    "Cannot reach API server at localhost:5000. Make sure the backend server is running."
+                );
+            } else {
+                setError(err.response?.data?.message || "Login failed.");
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -31,22 +52,11 @@ function Login() {
             return;
         }
 
-        try {
-            setLoading(true);
-            setError("");
+        await performLogin(formData.email.trim(), formData.password);
+    };
 
-            const response = await loginUser({
-                email: formData.email.trim(),
-                password: formData.password,
-            });
-
-            login(response.data.data, response.data.token);
-            navigate("/dashboard");
-        } catch (err) {
-            setError(err.response?.data?.message || "Login failed.");
-        } finally {
-            setLoading(false);
-        }
+    const handleDemoLogin = async () => {
+        await performLogin("emma@devflow.io", "password123");
     };
 
     return (
@@ -105,9 +115,18 @@ function Login() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-full bg-primary py-3 text-sm font-medium text-white shadow-glow transition hover:bg-primaryHover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full rounded-xl bg-primary py-3 text-sm font-medium text-white shadow-glow transition hover:bg-primaryHover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {loading ? "Signing in..." : "Login"}
+                </button>
+
+                <button
+                    type="button"
+                    onClick={handleDemoLogin}
+                    disabled={loading}
+                    className="w-full rounded-xl border border-border bg-background py-2.5 text-sm font-medium text-text transition hover:bg-hover disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                    Continue as Emma (Demo)
                 </button>
             </form>
         </AuthLayout>

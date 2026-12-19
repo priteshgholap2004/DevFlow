@@ -4,8 +4,12 @@ import StatsGrid from "../features/dashboard/components/StatsGrid";
 import TodayTasks from "../features/dashboard/components/TodayTasks";
 import RecentActivity from "../features/dashboard/components/RecentActivity";
 import ProjectsOverview from "../features/dashboard/components/ProjectsOverview";
+import UpcomingDeadlines from "../features/dashboard/components/UpcomingDeadlines";
+import ProductivityOverview from "../features/dashboard/components/ProductivityOverview";
 import TeamOverview from "../features/dashboard/components/TeamOverview";
+import CreateProjectModal from "../features/project/components/CreateProjectModal";
 import { getDashboardSummary } from "../api/dashboardApi";
+import { createProject } from "../api/projectApi";
 import { useAuth } from "../hooks/useAuth";
 import { useWorkspace } from "../hooks/useWorkspace";
 
@@ -13,9 +17,17 @@ function Dashboard() {
   const { user } = useAuth();
   const { activeWorkspace } = useWorkspace();
   const activeWorkspaceId = activeWorkspace?._id;
+
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
+
+  const refreshSummary = async () => {
+    const response = await getDashboardSummary(activeWorkspaceId);
+    setSummary(response.data.data);
+    setError("");
+  };
 
   useEffect(() => {
     let ignore = false;
@@ -47,33 +59,28 @@ function Dashboard() {
     };
   }, [activeWorkspaceId]);
 
+  const handleCreateProject = async (projectData) => {
+    await createProject({
+      ...projectData,
+      ...(activeWorkspaceId ? { workspace: activeWorkspaceId } : {}),
+    });
+    await refreshSummary();
+  };
+
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
-      <DashboardHeader name={user?.name || "Developer"} />
+    <div className="mx-auto max-w-[1400px] space-y-6">
+      <DashboardHeader
+        name={user?.name || "Emma"}
+        onCreateProject={() => setIsCreateProjectOpen(true)}
+      />
 
       {error && (
-        <div className="rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <div className="rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
 
       <StatsGrid stats={summary?.stats} loading={loading} />
-
-      <section className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <TodayTasks
-            tasks={summary?.todayTasks || []}
-            loading={loading}
-          />
-        </div>
-
-        <div>
-          <RecentActivity
-            activities={summary?.recentActivity || []}
-            loading={loading}
-          />
-        </div>
-      </section>
 
       <section className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
@@ -84,12 +91,45 @@ function Dashboard() {
         </div>
 
         <div>
+          <UpcomingDeadlines
+            deadlines={summary?.upcomingDeadlines || []}
+            loading={loading}
+          />
+        </div>
+      </section>
+
+      <section className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <TodayTasks
+            tasks={summary?.todayTasks || []}
+            loading={loading}
+          />
+        </div>
+
+        <div className="space-y-6">
+          <RecentActivity
+            activities={summary?.recentActivity || []}
+            loading={loading}
+          />
           <TeamOverview
             team={summary?.teamOverview}
             loading={loading}
           />
         </div>
       </section>
+
+      <ProductivityOverview
+        productivity={summary?.productivity}
+        loading={loading}
+      />
+
+      <CreateProjectModal
+        open={isCreateProjectOpen}
+        onClose={() => setIsCreateProjectOpen(false)}
+        onCreateProject={handleCreateProject}
+        onUpdateProject={async () => {}}
+        selectedProject={null}
+      />
     </div>
   );
 }

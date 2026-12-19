@@ -9,17 +9,17 @@ function SidebarFooter() {
   return (
     <div
       className={cn(
-        "border-t border-border",
-        sidebarCollapsed ? "px-2 py-3" : "px-3 py-3.5"
+        "border-t border-white/10",
+        sidebarCollapsed ? "px-2 py-3" : "px-3 py-4"
       )}
     >
       {!sidebarCollapsed && (
-        <p className="mb-2.5 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-          Preferences
+        <p className="mb-2.5 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+          Workspace
         </p>
       )}
 
-      <ul className="space-y-1">
+      <ul className="space-y-1.5">
         {footerLinks.map((item) => {
           const Icon = item.icon;
 
@@ -30,13 +30,13 @@ function SidebarFooter() {
                 onClick={closeMobileSidebar}
                 className={({ isActive }) =>
                   cn(
-                    "flex h-10 items-center rounded-xl text-[14px] font-medium tracking-tight transition-all duration-150",
+                    "flex h-11 items-center rounded-xl text-sm font-medium transition-all duration-150",
                     sidebarCollapsed
                       ? "justify-center px-0"
                       : "gap-3 px-3.5",
                     isActive
-                      ? "bg-primary/12 text-primary"
-                      : "text-muted hover:bg-hover hover:text-text"
+                      ? "bg-primary text-white shadow-glow"
+                      : "text-[#9EA2BE] hover:bg-white/10 hover:text-white"
                   )
                 }
               >
@@ -46,7 +46,7 @@ function SidebarFooter() {
                       size={18}
                       className={cn(
                         "shrink-0 transition-colors duration-150",
-                        isActive ? "text-primary" : "text-muted"
+                        isActive ? "text-white" : "text-[#9EA2BE]"
                       )}
                     />
 

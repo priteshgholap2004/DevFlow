@@ -6,7 +6,7 @@ import Project from "../models/Project.js";
 import Task from "../models/Task.js";
 import Activity from "../models/Activity.js";
 import { createApp } from "../app.js";
-import { installMemoryStores } from "./helpers/memoryStore.js";
+import { installMemoryStores } from "../utils/memoryStore.js";
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || "devflow_test_secret_key";
 
@@ -358,6 +358,9 @@ describe("Workspaces, Projects, Tasks, Analytics & Search", () => {
         });
         assert.equal(dashRes.data.data.stats.totalProjects, 1);
         assert.equal(dashRes.data.data.stats.completedTasks, 1);
+        assert.ok(Array.isArray(dashRes.data.data.upcomingDeadlines));
+        assert.equal(dashRes.data.data.productivity.overallProjectProgress, 50);
+        assert.equal(dashRes.data.data.productivity.weeklyVelocity.length, 7);
 
         const delProj = await apiRequest("DELETE", `/api/projects/${pid}`, {
             token: alice.token,

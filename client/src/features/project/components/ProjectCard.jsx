@@ -6,7 +6,7 @@ import { cn, formatDate } from "../../../lib/utils";
 const statusStyles = {
   Active: "bg-success/12 text-success",
   Review: "bg-warning/15 text-warning",
-  Completed: "bg-primary/12 text-primary",
+  Completed: "bg-info/12 text-info",
 };
 
 function ProjectCard({

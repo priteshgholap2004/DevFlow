@@ -8,12 +8,13 @@ export default {
   theme: {
     extend: {
       colors: {
+        sidebar: "rgb(var(--color-sidebar) / <alpha-value>)",
         background: "rgb(var(--color-background) / <alpha-value>)",
         surface: "rgb(var(--color-surface) / <alpha-value>)",
         card: "rgb(var(--color-card) / <alpha-value>)",
         elevated: "rgb(var(--color-elevated) / <alpha-value>)",
         hover: "rgb(var(--color-hover) / <alpha-value>)",
-        border: "var(--color-border)",
+        border: "rgb(var(--color-border) / <alpha-value>)",
 
         primary: "rgb(var(--color-primary) / <alpha-value>)",
         primaryHover: "rgb(var(--color-primary-hover) / <alpha-value>)",
@@ -24,24 +25,25 @@ export default {
         success: "rgb(var(--color-success) / <alpha-value>)",
         warning: "rgb(var(--color-warning) / <alpha-value>)",
         danger: "rgb(var(--color-danger) / <alpha-value>)",
+        info: "rgb(var(--color-info) / <alpha-value>)",
       },
 
       fontFamily: {
         sans: [
+          "Inter",
           "-apple-system",
           "BlinkMacSystemFont",
           '"SF Pro Display"',
           '"SF Pro Text"',
-          "Inter",
           "system-ui",
           "sans-serif",
         ],
       },
 
       borderRadius: {
-        xl: "14px",
-        "2xl": "20px",
-        "3xl": "26px",
+        xl: "12px",
+        "2xl": "16px",
+        "3xl": "20px",
       },
 
       boxShadow: {

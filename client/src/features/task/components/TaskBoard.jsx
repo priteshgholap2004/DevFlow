@@ -8,9 +8,16 @@ import {
     TASK_STATUSES,
 } from "../constants/taskOptions";
 
+const COLUMN_DOT_COLORS = {
+    Todo: "bg-info",
+    "In Progress": "bg-primary",
+    Review: "bg-warning",
+    Done: "bg-success",
+};
+
 function TaskBoard({ tasks, onStatusChange, onEdit, onDelete }) {
     return (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {TASK_STATUSES.map((columnStatus) => {
                 const columnTasks = tasks.filter(
                     (task) => task.status === columnStatus
@@ -19,33 +26,41 @@ function TaskBoard({ tasks, onStatusChange, onEdit, onDelete }) {
                 return (
                     <div
                         key={columnStatus}
-                        className="flex flex-col rounded-2xl border border-border bg-elevated/60 p-3.5 sm:p-4"
+                        className="flex flex-col rounded-2xl border border-border bg-card p-4 shadow-card"
                     >
-                        <div className="mb-3.5 flex items-center justify-between">
-                            <span
-                                className={cn(
-                                    "rounded-full px-3 py-1 text-xs font-semibold",
-                                    STATUS_BADGE_STYLES[columnStatus]
-                                )}
-                            >
-                                {columnStatus}
-                            </span>
+                        <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
+                            <div className="flex items-center gap-2">
+                                <span
+                                    className={cn(
+                                        "h-2.5 w-2.5 rounded-full",
+                                        COLUMN_DOT_COLORS[columnStatus]
+                                    )}
+                                />
+                                <span
+                                    className={cn(
+                                        "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                                        STATUS_BADGE_STYLES[columnStatus]
+                                    )}
+                                >
+                                    {columnStatus}
+                                </span>
+                            </div>
 
-                            <span className="text-xs font-medium text-muted tabular-nums">
+                            <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-semibold text-muted tabular-nums">
                                 {columnTasks.length}
                             </span>
                         </div>
 
                         <div className="space-y-3">
                             {columnTasks.length === 0 ? (
-                                <div className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted">
+                                <div className="rounded-xl border border-dashed border-border bg-background/60 p-5 text-center text-xs text-muted">
                                     No tasks
                                 </div>
                             ) : (
                                 columnTasks.map((task) => (
                                     <article
                                         key={task._id}
-                                        className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-card"
+                                        className="space-y-3 rounded-xl border border-border bg-background p-4 transition hover:border-primary/35"
                                     >
                                         <div className="flex items-start justify-between gap-2">
                                             <h3 className="text-sm font-semibold text-text">
@@ -77,7 +92,7 @@ function TaskBoard({ tasks, onStatusChange, onEdit, onDelete }) {
                                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                                             <span
                                                 className={cn(
-                                                    "rounded-full px-2 py-0.5 font-medium capitalize",
+                                                    "rounded-full px-2.5 py-0.5 font-medium capitalize",
                                                     PRIORITY_BADGE_STYLES[task.priority]
                                                 )}
                                             >
@@ -93,7 +108,7 @@ function TaskBoard({ tasks, onStatusChange, onEdit, onDelete }) {
                                         <div className="flex items-center justify-between gap-2">
                                             {task.project?.name ? (
                                                 <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted">
-                                                    <FolderKanban size={13} className="shrink-0" />
+                                                    <FolderKanban size={13} className="shrink-0 text-primary" />
                                                     <span className="truncate">
                                                         {task.project.name}
                                                     </span>
@@ -120,7 +135,7 @@ function TaskBoard({ tasks, onStatusChange, onEdit, onDelete }) {
                                                 )
                                             }
                                             aria-label={`Move ${task.title}`}
-                                            className="w-full rounded-full border border-border bg-elevated/80 px-3 py-1.5 text-xs font-medium text-text outline-none focus:border-primary"
+                                            className="w-full rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-medium text-text outline-none focus:border-primary"
                                         >
                                             {TASK_STATUSES.map((option) => (
                                                 <option key={option} value={option}>

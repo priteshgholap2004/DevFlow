@@ -1,62 +1,77 @@
 import { CalendarDays } from "lucide-react";
 import Avatar from "../../../components/ui/Avatar";
 import { cn, formatDate } from "../../../lib/utils";
+import {
+  PRIORITY_BADGE_STYLES,
+  STATUS_BADGE_STYLES,
+} from "../../task/constants/taskOptions";
 
-const priorityStyles = {
-  high: "bg-danger/10 text-danger",
-  medium: "bg-warning/10 text-warning",
-  low: "bg-success/10 text-success",
-};
-
-function TaskItem({ title, dueDate, due, priority, projectName, assignee }) {
+function TaskItem({
+  title,
+  dueDate,
+  due,
+  priority,
+  status = "Todo",
+  projectName,
+  assignee,
+  isOverdue = false,
+}) {
   const formattedDue = dueDate ? formatDate(dueDate) : due;
 
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-2xl border border-border bg-elevated/50 p-4 transition-all duration-200 hover:border-primary/30 hover:bg-surface sm:flex-row sm:items-center sm:justify-between"
+        "flex flex-col gap-3 rounded-2xl border border-border bg-background p-4 transition-all duration-200 hover:border-primary/35 hover:bg-card sm:flex-row sm:items-center sm:justify-between"
       )}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <span
-          className={cn(
-            "h-2.5 w-2.5 shrink-0 rounded-full",
-            priority === "high" && "bg-danger",
-            priority === "medium" && "bg-warning",
-            priority === "low" && "bg-success"
-          )}
-        />
-
-        <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold text-text sm:text-base">
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="truncate text-sm font-semibold text-text">
             {title}
           </h3>
-
-          <p className="mt-0.5 truncate text-xs text-muted capitalize">
-            {projectName ? `${projectName} · ` : ""}
-            {priority} Priority
-          </p>
+          <span
+            className={cn(
+              "rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize",
+              PRIORITY_BADGE_STYLES[priority] || PRIORITY_BADGE_STYLES.medium
+            )}
+          >
+            {priority}
+          </span>
+          <span
+            className={cn(
+              "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
+              STATUS_BADGE_STYLES[status] || STATUS_BADGE_STYLES.Todo
+            )}
+          >
+            {status}
+          </span>
         </div>
+
+        {projectName && (
+          <p className="truncate text-xs text-muted">{projectName}</p>
+        )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted sm:shrink-0">
-        {assignee?.name && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2 py-0.5 border border-border">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-muted sm:shrink-0">
+        {assignee?.name ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2 py-0.5">
             <Avatar name={assignee.name} image={assignee.avatar} size="sm" />
             <span className="max-w-[90px] truncate text-text">
               {assignee.name}
             </span>
           </span>
+        ) : (
+          <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted">
+            Unassigned
+          </span>
         )}
-        <span
+
+        <div
           className={cn(
-            "rounded-full px-2.5 py-0.5 text-xs font-medium capitalize",
-            priorityStyles[priority]
+            "flex items-center gap-1.5 tabular-nums",
+            isOverdue && "font-medium text-danger"
           )}
         >
-          {priority}
-        </span>
-        <div className="flex items-center gap-1.5 tabular-nums">
           <CalendarDays size={14} />
           <span>{formattedDue}</span>
         </div>

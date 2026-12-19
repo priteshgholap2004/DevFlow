@@ -204,8 +204,8 @@ export function installMemoryStores(models) {
                 _id: new mongoose.Types.ObjectId(),
                 ...defaults(data),
                 ...data,
-                createdAt: now,
-                updatedAt: now,
+                createdAt: data.createdAt || now,
+                updatedAt: data.updatedAt || now,
             };
             store.push(doc);
             return wrapDoc(doc);

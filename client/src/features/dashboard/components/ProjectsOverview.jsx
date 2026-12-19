@@ -5,8 +5,8 @@ import ProjectItem from "./ProjectItem";
 function ProjectsOverview({ projects = [], loading = false }) {
   return (
     <DashboardPanel
-      title="Projects Overview"
-      description="Track project progress at a glance."
+      title="My Projects"
+      description="Track progress, team members, and upcoming due dates."
     >
       {loading ? (
         <p className="py-6 text-sm text-muted">Loading projects...</p>
@@ -14,7 +14,7 @@ function ProjectsOverview({ projects = [], loading = false }) {
         <div className="py-6 text-center">
           <p className="text-sm text-muted">No projects created yet.</p>
           <Link
-            to="/dashboard/projects"
+            to="/dashboard/projects?create=true"
             className="mt-3 inline-block text-sm font-medium text-primary hover:underline"
           >
             Create your first project
@@ -22,10 +22,12 @@ function ProjectsOverview({ projects = [], loading = false }) {
         </div>
       ) : (
         <div className="space-y-4">
-          {projects.map((project) => (
-            <ProjectItem key={project._id} {...project} />
-          ))}
-          <div className="pt-2 text-right">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {projects.map((project) => (
+              <ProjectItem key={project._id} {...project} />
+            ))}
+          </div>
+          <div className="pt-1 text-right">
             <Link
               to="/dashboard/projects"
               className="text-sm font-medium text-primary hover:underline"

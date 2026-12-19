@@ -122,8 +122,17 @@ describe("Client UI Components & Pages", () => {
         const { ThemeContext } = await vite.ssrLoadModule(
             "/src/context/theme-context.js"
         );
+        const { default: DashboardHeader } = await vite.ssrLoadModule(
+            "/src/features/dashboard/components/DashboardHeader.jsx"
+        );
         const { default: StatsGrid } = await vite.ssrLoadModule(
             "/src/features/dashboard/components/StatsGrid.jsx"
+        );
+        const { default: UpcomingDeadlines } = await vite.ssrLoadModule(
+            "/src/features/dashboard/components/UpcomingDeadlines.jsx"
+        );
+        const { default: ProductivityOverview } = await vite.ssrLoadModule(
+            "/src/features/dashboard/components/ProductivityOverview.jsx"
         );
         const { default: TeamOverview } = await vite.ssrLoadModule(
             "/src/features/dashboard/components/TeamOverview.jsx"
@@ -138,22 +147,82 @@ describe("Client UI Components & Pages", () => {
             "/src/pages/Settings.jsx"
         );
 
+        const headerHtml = renderToStaticMarkup(
+            React.createElement(DashboardHeader, {
+                name: "Emma",
+                onCreateProject: () => {},
+            })
+        );
+        assert.match(headerHtml, /Good morning, Emma!/);
+        assert.match(headerHtml, /Create Project/);
+
         const statsHtml = renderToStaticMarkup(
             React.createElement(StatsGrid, {
                 loading: false,
                 stats: {
                     activeProjects: 3,
                     totalProjects: 5,
-                    tasksDue: 4,
-                    highPriorityPending: 2,
+                    completedProjects: 1,
+                    upcomingDeadlines: 4,
+                    overdueTasks: 1,
                     completedTasks: 8,
                     totalTasks: 12,
-                    completedProjects: 1,
                 },
             })
         );
+        assert.match(statsHtml, /Total Projects/);
         assert.match(statsHtml, /Active Projects/);
-        assert.match(statsHtml, /5 total projects/);
+        assert.match(statsHtml, /Completed Tasks/);
+        assert.match(statsHtml, /Upcoming Deadlines/);
+        assert.match(statsHtml, /1 overdue task/);
+
+        const deadlinesHtml = renderToStaticMarkup(
+            React.createElement(
+                MemoryRouter,
+                null,
+                React.createElement(UpcomingDeadlines, {
+                    loading: false,
+                    deadlines: [
+                        {
+                            _id: "d1",
+                            title: "Release v1.0",
+                            projectName: "DevFlow",
+                            dueDate: "2026-12-01",
+                            isOverdue: true,
+                        },
+                    ],
+                })
+            )
+        );
+        assert.match(deadlinesHtml, /Release v1.0/);
+        assert.match(deadlinesHtml, /Overdue/);
+
+        const prodHtml = renderToStaticMarkup(
+            React.createElement(
+                MemoryRouter,
+                null,
+                React.createElement(ProductivityOverview, {
+                    loading: false,
+                    productivity: {
+                        weeklyVelocity: [
+                            { date: "2026-12-16", label: "Wed", created: 2, completed: 1 },
+                        ],
+                        taskStatusDistribution: {
+                            Todo: 1,
+                            "In Progress": 2,
+                            Review: 1,
+                            Done: 4,
+                        },
+                        overallProjectProgress: 68,
+                        completionRate: 50,
+                    },
+                })
+            )
+        );
+        assert.match(prodHtml, /Weekly Task Completion/);
+        assert.match(prodHtml, /Task Status Distribution/);
+        assert.match(prodHtml, /Overall Project Progress/);
+        assert.match(prodHtml, /68%/);
 
         const teamHtml = renderToStaticMarkup(
             React.createElement(

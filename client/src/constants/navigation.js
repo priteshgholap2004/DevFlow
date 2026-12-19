@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard,
+  Home,
   FolderKanban,
   CheckSquare,
   BarChart3,
@@ -10,8 +10,8 @@ import {
 
 export const sidebarLinks = [
   {
-    title: "Dashboard",
-    icon: LayoutDashboard,
+    title: "Home",
+    icon: Home,
     href: "/dashboard",
   },
   {
