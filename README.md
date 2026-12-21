@@ -38,12 +38,6 @@ devflow/
 └── docker-compose.yml   # Local MongoDB + API + Nginx SPA setup
 ```
 
-## Documentation
-- [Product Requirements (PRD)](./docs/prd.md)
-- [System Architecture](./docs/architecture.md)
-- [Design System](./docs/design.md)
-- [Phase Ledger](./docs/phases.md)
-- [Engineering Rules](./docs/rules.md)
 
 ## Local Setup
 
