@@ -83,3 +83,4 @@ JWT_SECRET="replace-with-strong-secret" docker compose up --build
 - **Live GitHub App**: Implemented with read-only App OAuth and signed webhooks; pending live GitHub App credentials and test repository.
 - **Live AI Provider**: Implemented as an optional, consent-gated server relay; disabled until configured.
 - **Payments / Monetization**: Intentionally excluded from scope.
+
